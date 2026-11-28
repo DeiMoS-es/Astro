@@ -1,0 +1,13 @@
+# Dependencias y salidas generadas
+/node_modules/
+/.astro/
+/dist/
+/test-results/
+/playwright-report/
+
+# Recursos locales y datos de entorno
+/.atl/
+/design/references/
+.DS_Store
+.env
+.env.*
