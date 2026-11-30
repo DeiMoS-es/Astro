@@ -1,0 +1,128 @@
+---
+import '../styles/editorial-typography.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Muestra editorial | Portfolio</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="rotulo">F02 / Muestra editorial</p>
+        <h1>Tipografía con <em>carácter</em></h1>
+        <p class="introduccion">
+          Un titular con serifa, un acento azul y texto de lectura sobre marfil.
+          La muestra separa estas decisiones de la composición de la portada.
+        </p>
+        <a href="#contrastes">Ver contrastes</a>
+        <p class="nota">Tipografías de la muestra: Fraunces y Source Sans 3.</p>
+      </header>
+
+      <section id="contrastes" aria-labelledby="titulo-contrastes">
+        <p class="rotulo">01 / Paleta</p>
+        <h2 id="titulo-contrastes">Contraste en uso</h2>
+        <ul role="list" aria-label="Combinaciones de contraste">
+          <li class="tinta-marfil"><strong>Tinta sobre marfil</strong><span>#11121C / #F5F0E8</span></li>
+          <li class="azul-marfil"><strong>Azul sobre marfil</strong><span>#1020F5 / #F5F0E8</span></li>
+          <li class="marfil-azul"><strong>Marfil sobre azul</strong><span>#F5F0E8 / #1020F5</span></li>
+          <li class="tinta-lavanda"><strong>Tinta sobre lavanda</strong><span>#11121C / #DFDFF1</span></li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    --marfil: #f5f0e8;
+    --tinta: #11121c;
+    --azul: #1020f5;
+    --lavanda: #dfdff1;
+    margin: 0;
+    color: var(--tinta);
+    background: var(--marfil);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  main {
+    max-inline-size: 68rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 6vw, 6rem) clamp(1rem, 5vw, 4rem);
+  }
+
+  h1,
+  h2 {
+    margin-block: 0;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    max-inline-size: 12ch;
+    font-size: clamp(2.5rem, 8vw, 6.75rem);
+  }
+
+  h2 { font-size: clamp(2rem, 4vw, 3.5rem); }
+  em { color: var(--azul); }
+
+  .rotulo {
+    margin: 0 0 0.75rem;
+    color: var(--azul);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .introduccion { max-inline-size: 48ch; }
+  .nota { font-size: 0.875rem; }
+
+  a {
+    display: inline-block;
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    color: var(--marfil);
+    background: var(--azul);
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--azul);
+    outline-offset: 3px;
+  }
+
+  section {
+    margin-block-start: clamp(2.5rem, 7vw, 6rem);
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--tinta);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.75rem;
+    margin-block: 1.25rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 1rem;
+    border: 1px solid var(--tinta);
+    border-radius: 0.5rem;
+  }
+
+  li span { display: block; }
+  .tinta-marfil { color: var(--tinta); background: var(--marfil); }
+  .azul-marfil { color: var(--azul); background: var(--marfil); }
+  .marfil-azul { color: var(--marfil); background: var(--azul); }
+  .tinta-lavanda { color: var(--tinta); background: var(--lavanda); }
+</style>
