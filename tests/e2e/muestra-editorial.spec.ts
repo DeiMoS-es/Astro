@@ -56,7 +56,9 @@ test('aplica la tipografía editorial en la portada', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /^Fraunces\b/);
-  await expect(page.getByRole('main').locator('p').first()).toHaveCSS(
+  const contenido = page.getByRole('main');
+  await expect(contenido.locator('.tagline')).toHaveCSS('font-family', /^Fraunces\b/);
+  await expect(contenido.locator('.description')).toHaveCSS(
     'font-family',
     /^"?Source Sans 3\b/,
   );
