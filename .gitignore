@@ -1,17 +1,3 @@
-# Dependencias y salidas generadas
-/node_modules/
-/.astro/
-/dist/
-/test-results/
-/playwright-report/
-
-# Recursos locales y datos de entorno
-/.atl/
-/design/references/
-.DS_Store
-.env
-.env.*
-
 ### AL ###
 #Template for AL projects for Dynamics 365 Business Central
 #launch.json folder
