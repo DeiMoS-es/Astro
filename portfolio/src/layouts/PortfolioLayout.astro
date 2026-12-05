@@ -1,0 +1,42 @@
+---
+import '../styles/editorial-typography.css';
+
+interface Props {
+  title: string;
+  lang: 'es' | 'en';
+}
+
+const { title, lang } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --paper: #f5f0e8;
+    --ink: #11121c;
+    --accent: #1020f5;
+    --lavender: #dfdff1;
+    --rule: #ded8ce;
+    --page-width: 86rem;
+    --page-gutter: clamp(1rem, 5vw, 4rem);
+  }
+
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.55;
+  }
+</style>

@@ -1,77 +1,28 @@
 ---
 import ExperienceTimeline from '../components/ExperienceTimeline.astro';
-import '../styles/editorial-typography.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 
 const name = 'Nagib Delgado Morales';
+const links = [{ label: 'Inicio', href: '#inicio' }, { label: 'Experiencia', href: '#experiencia' }];
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{name}</title>
-  </head>
-  <body>
-    <header class="brand">
-      <span class="monogram" aria-hidden="true">ND/</span>
-      <div>
-        <h1>{name}</h1>
-        <p>Full Stack Developer</p>
-      </div>
-    </header>
-    <main>
+<PortfolioLayout title={name} lang="es">
+    <SiteHeader name={name} links={links} navigationLabel="Principal" mobileLabel="Menú móvil" menuLabel="Menú" skipLabel="Saltar al contenido" />
+    <main id="inicio" tabindex="-1">
       <p class="tagline">Desarrollo software que resuelve <em>problemas reales.</em></p>
       <p class="description">
         Desarrollador Full Stack especializado en PHP y Symfony, con una visión integral del producto, desde la arquitectura hasta la experiencia de usuario.
       </p>
       <ExperienceTimeline />
     </main>
-  </body>
-</html>
+</PortfolioLayout>
 
 <style>
-  body {
-    margin: 0;
-    color: #11121c;
-    background: #f5f0e8;
-    line-height: 1.55;
-  }
-
-  .brand,
   main {
-    max-inline-size: 86rem;
+    max-inline-size: var(--page-width);
     margin-inline: auto;
-    padding-inline: clamp(1rem, 5vw, 4rem);
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    padding-block: 1rem;
-  }
-
-  .monogram {
-    font: 700 2.625rem/1 Fraunces, Georgia, 'Times New Roman', serif;
-    letter-spacing: -0.05em;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 1.125rem;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-  }
-
-  .brand p {
-    margin: 0;
-    font-size: 0.9375rem;
-    line-height: 1.3;
-  }
-
-  main {
-    padding-block: clamp(1.75rem, 4vw, 3.5rem);
+    padding: clamp(1.75rem, 4vw, 3.5rem) var(--page-gutter);
   }
 
   .tagline {
