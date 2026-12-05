@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ExperienceDetail from '../../../components/ExperienceDetail.astro';
+import { englishExperiences } from '../../../data/experiences.en';
+
+export const getStaticPaths = (() => englishExperiences.map((experience) => ({
+  params: { slug: experience.slug },
+  props: { experience },
+}))) satisfies GetStaticPaths;
+
+const { experience } = Astro.props;
+---
+
+<ExperienceDetail experience={experience} locale="en" />

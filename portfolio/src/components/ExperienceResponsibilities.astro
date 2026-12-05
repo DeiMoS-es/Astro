@@ -3,14 +3,15 @@ interface Props {
   items: readonly { title: string; description: string }[];
   headingLevel: 2 | 4;
   headingId?: string;
+  label: string;
 }
 
-const { items, headingLevel, headingId = 'experience-responsibilities' } = Astro.props;
+const { items, headingLevel, headingId = 'experience-responsibilities', label } = Astro.props;
 const Heading = headingLevel === 2 ? 'h2' : 'h4';
 ---
 
 <section aria-labelledby={headingId}>
-  <Heading id={headingId}>Responsabilidades</Heading>
+  <Heading id={headingId}>{label}</Heading>
   <ul>
     {items.map(({ title, description }) => (
       <li><strong>{title}.</strong> {description}</li>

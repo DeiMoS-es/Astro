@@ -1,34 +1,37 @@
 ---
 import ExperienceResponsibilities from './ExperienceResponsibilities.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 import type { Experience } from '../data/experience';
-import '../styles/editorial-typography.css';
+import { alternateLocale, copy, type Locale } from '../data/locales';
 
 interface Props {
   experience: Experience;
+  locale?: Locale;
 }
 
-const { experience } = Astro.props;
+const { experience, locale = 'es' } = Astro.props;
 const title = `${experience.role} · ${experience.company}`;
+const text = copy[locale];
+const alternate = alternateLocale(locale);
+const alternateHref = `${copy[alternate].experienceRoute}${experience.slug}/`;
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main>
-      <a href="/#experiencia">Volver a Experiencia</a>
+<PortfolioLayout lang={locale} title={title}>
+  <link slot="head" rel="alternate" hreflang={alternate} href={alternateHref} />
+  <main>
+      <div class="detail-nav">
+        <a href={`${text.home}#${text.experienceAnchor}`}>{text.back}</a>
+        <LanguageSwitch locale={locale} href={alternateHref} />
+      </div>
       <h1>{title}</h1>
       <p class="focus">{experience.focus}</p>
       <p class="period">{experience.period}</p>
       <p>{experience.summary}</p>
-      <ExperienceResponsibilities items={experience.responsibilities} headingLevel={2} />
+      <ExperienceResponsibilities items={experience.responsibilities} headingLevel={2} label={text.responsibilities} />
       {!!experience.highlights?.length && (
         <section class="results" aria-labelledby="experience-results">
-          <h2 id="experience-results">Resultados</h2>
+          <h2 id="experience-results">{text.results}</h2>
           <dl>
             {experience.highlights.map(({ value, description }) => (
               <div><dt>{value}</dt><dd>{description}</dd></div>
@@ -36,16 +39,16 @@ const title = `${experience.role} · ${experience.company}`;
           </dl>
         </section>
       )}
-    </main>
-  </body>
-</html>
+  </main>
+</PortfolioLayout>
 
 <style>
-  body {
-    margin: 0;
-    color: #11121c;
-    background: #f5f0e8;
-    line-height: 1.55;
+  .detail-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
   }
 
   main {

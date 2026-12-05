@@ -1,0 +1,49 @@
+---
+import { alternateLocale, copy, type Locale } from '../data/locales';
+
+interface Props {
+  locale: Locale;
+  href: string;
+  experienceHref?: string;
+}
+
+const { locale, href, experienceHref } = Astro.props;
+const alternate = alternateLocale(locale);
+const language = { es: 'Español', en: 'English' };
+---
+
+<div class="language-switch" role="group" aria-label={copy[locale].language}>
+  <span aria-current="true" lang={locale} title={language[locale]}>{locale.toUpperCase()}</span>
+  <a class:list={[experienceHref && 'default-link']} href={href} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>
+  {experienceHref && (
+    <a class="experience-link" href={experienceHref} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>
+  )}
+</div>
+
+<style>
+  .language-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+
+  span, a {
+    display: grid;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    place-items: center;
+  }
+
+  span {
+    text-decoration: underline 2px var(--accent);
+    text-underline-offset: 0.425em;
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid currentColor; }
+  .experience-link { display: none; }
+
+  :global(body:has(:is(#experiencia, #experience):target)) .default-link { display: none; }
+  :global(body:has(:is(#experiencia, #experience):target)) .experience-link { display: grid; }
+</style>

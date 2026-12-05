@@ -10,7 +10,7 @@ export interface Experience {
   focus: string;
   period: string;
   summary: string;
-  href: `/es/experiencia/${string}/`;
+  href: `/es/experiencia/${string}/` | `/en/experience/${string}/`;
   symbol?: { src: string; width: number; height: number };
   responsibilities: readonly { title: string; description: string }[];
   highlights?: readonly { value: string; description: string }[];

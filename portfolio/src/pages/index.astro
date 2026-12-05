@@ -1,48 +1,14 @@
 ---
-import ExperienceTimeline from '../components/ExperienceTimeline.astro';
-import SiteHeader from '../components/SiteHeader.astro';
 import PortfolioLayout from '../layouts/PortfolioLayout.astro';
-
-const name = 'Nagib Delgado Morales';
-const links = [{ label: 'Inicio', href: '#inicio' }, { label: 'Experiencia', href: '#experiencia' }];
 ---
 
-<PortfolioLayout title={name} lang="es">
-    <SiteHeader name={name} links={links} navigationLabel="Principal" mobileLabel="Menú móvil" menuLabel="Menú" skipLabel="Saltar al contenido" />
-    <main id="inicio" tabindex="-1">
-      <p class="tagline">Desarrollo software que resuelve <em>problemas reales.</em></p>
-      <p class="description">
-        Desarrollador Full Stack especializado en PHP y Symfony, con una visión integral del producto, desde la arquitectura hasta la experiencia de usuario.
-      </p>
-      <ExperienceTimeline />
-    </main>
+<PortfolioLayout lang="es" title="Nagib Delgado Morales">
+  <meta slot="head" http-equiv="refresh" content="0;url=/es/" />
+  <main>
+    <h1>Nagib Delgado Morales</h1>
+    <ul>
+      <li><a href="/es/" hreflang="es">Español</a></li>
+      <li><a href="/en/" hreflang="en" lang="en">English</a></li>
+    </ul>
+  </main>
 </PortfolioLayout>
-
-<style>
-  main {
-    max-inline-size: var(--page-width);
-    margin-inline: auto;
-    padding: clamp(1.75rem, 4vw, 3.5rem) var(--page-gutter);
-  }
-
-  .tagline {
-    max-inline-size: 22ch;
-    margin: 0;
-    font-family: Fraunces, Georgia, 'Times New Roman', serif;
-    font-size: clamp(2.25rem, 5.5vw, 4.5rem);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-  }
-
-  .tagline em {
-    color: #1020f5;
-  }
-
-  .description {
-    max-inline-size: 48ch;
-    margin: 1rem 0 0;
-    font-size: clamp(1rem, 2vw, 1.25rem);
-  }
-
-</style>

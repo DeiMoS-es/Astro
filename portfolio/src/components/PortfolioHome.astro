@@ -1,0 +1,77 @@
+---
+import ExperienceTimeline from './ExperienceTimeline.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+import SiteHeader from './SiteHeader.astro';
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
+import { eserpubli } from '../data/eserpubli';
+import { englishExperiences } from '../data/experiences.en';
+import { hiberus } from '../data/hiberus';
+import { alternateLocale, copy, type Locale } from '../data/locales';
+import { wealthreader } from '../data/wealthreader';
+
+interface Props { locale: Locale }
+
+const { locale } = Astro.props;
+const name = 'Nagib Delgado Morales';
+const text = copy[locale];
+const alternate = alternateLocale(locale);
+const other = copy[alternate];
+const links = [{ label: text.start, href: '#inicio' }, { label: text.experience, href: `#${text.experienceAnchor}` }];
+const experiences = locale === 'es' ? [wealthreader, eserpubli, hiberus] : englishExperiences;
+---
+
+<PortfolioLayout title={name} lang={locale}>
+  <link slot="head" rel="alternate" hreflang={alternate} href={other.home} />
+  <SiteHeader name={name} links={links} navigationLabel={text.navigation} mobileLabel={text.mobileNavigation} menuLabel={text.menu} skipLabel={text.skip}>
+    <LanguageSwitch slot="desktop-tools" locale={locale} href={other.home} experienceHref={`${other.home}#${other.experienceAnchor}`} />
+    <LanguageSwitch slot="mobile-tools" locale={locale} href={other.home} experienceHref={`${other.home}#${other.experienceAnchor}`} />
+  </SiteHeader>
+  <main id="inicio" tabindex="-1">
+    <p class="tagline">{text.intro} <em>{text.emphasis}</em></p>
+    <p class="description">{text.description}</p>
+    <ExperienceTimeline locale={locale} experiences={experiences} />
+  </main>
+  <footer>
+    <span>{name}</span>
+    <a href="#inicio">{text.footer} <span aria-hidden="true">↑</span></a>
+  </footer>
+</PortfolioLayout>
+
+<style>
+  main, footer {
+    max-inline-size: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  main { padding-block: clamp(1.75rem, 4vw, 3.5rem); }
+
+  .tagline {
+    max-inline-size: 22ch;
+    margin: 0;
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .tagline em { color: var(--accent); }
+
+  .description {
+    max-inline-size: 48ch;
+    margin: 1rem 0 0;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-block: 1.25rem;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  footer a { color: var(--accent); }
+</style>

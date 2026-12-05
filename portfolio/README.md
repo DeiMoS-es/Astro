@@ -1,6 +1,6 @@
 # Portfolio — fundamentos locales
 
-Base estática de Astro con TypeScript estricto. La ruta `/` es un marcador técnico temporal: verifica el arranque, no representa el sitio final. No hay configuración de despliegue.
+Portfolio estático en Astro con TypeScript estricto. La raíz `/` abre `/es/` sin detectar el idioma del navegador. La versión inglesa se abre en `/en/`. Ambas portadas enlazan a fichas de experiencia estáticas, que también funcionan sin JavaScript. No hay configuración de despliegue.
 
 ## Instalar y arrancar
 
@@ -34,7 +34,7 @@ pnpm test:e2e
 | `pnpm check` | Tipos y diagnósticos de Astro. |
 | `pnpm test` | Contrato de salida estática en Vitest. |
 | `pnpm build` | Generación del sitio en `dist/`. |
-| `pnpm test:e2e` | Compilación nueva y lectura de `/` en Chromium, con servidor propio en `127.0.0.1:4323`. |
+| `pnpm test:e2e` | Compilación nueva y navegación en español e inglés en Chromium, con servidor propio en `127.0.0.1:4323`. |
 
 Para revisar `dist/` manualmente, ejecuta `pnpm preview` después de compilar.
 

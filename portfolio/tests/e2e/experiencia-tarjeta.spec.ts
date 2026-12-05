@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('la ficha se levanta junto a la fila al pasar el ratón, sin navegar ni robar el foco', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/es/');
   const fila = page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link', { name: /Wealthreader/ });
   const ficha = page.getByRole('dialog', { name: 'Wealthreader' });
   await expect(ficha).toBeHidden();
@@ -10,7 +10,7 @@ test('la ficha se levanta junto a la fila al pasar el ratón, sin navegar ni rob
   await fila.hover();
   await expect(ficha).toBeVisible();
   await expect(ficha.getByText('Desarrollador backend PHP', { exact: true })).toBeVisible();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/es/');
   await expect(fila).not.toBeFocused();
   const filaRect = await fila.boundingBox();
   const fichaRect = await ficha.boundingBox();
@@ -19,11 +19,11 @@ test('la ficha se levanta junto a la fila al pasar el ratón, sin navegar ni rob
   await expect(ficha).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(ficha).toBeHidden();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/es/');
 });
 
 test('la ficha se abre con teclado sobre la portada y responde a Atrás y Adelante', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   const portada = page.getByRole('banner');
   const fila = page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link', { name: /Wealthreader/ });
   const ficha = page.getByRole('dialog', { name: 'Wealthreader' });
@@ -39,7 +39,7 @@ test('la ficha se abre con teclado sobre la portada y responde a Atrás y Adelan
   await page.goBack();
   await expect(ficha).toBeHidden();
   await expect(fila).toBeFocused();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/es/');
 
   await page.goForward();
   await expect(ficha).toBeVisible();
@@ -48,11 +48,11 @@ test('la ficha se abre con teclado sobre la portada y responde a Atrás y Adelan
   await cerrar.press('Enter');
   await expect(ficha).toBeHidden();
   await expect(fila).toBeFocused();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/es/');
 });
 
 test('la ficha muestra iconos de tecnologías sin perder sus nombres accesibles', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   await page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link', { name: /Wealthreader/ }).hover();
   const ficha = page.getByRole('dialog', { name: 'Wealthreader' });
   const tecnologias = ficha.getByRole('list', { name: 'Tecnologías' });
@@ -67,7 +67,7 @@ test('la ficha muestra iconos de tecnologías sin perder sus nombres accesibles'
 });
 
 test('la fila y la ficha destacan las APIs bancarias y los agentes de IA', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   const fila = page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link', { name: /Wealthreader/ });
   await expect(fila).toContainText('APIs bancarias y agentes de IA');
   await fila.hover();
@@ -76,7 +76,7 @@ test('la fila y la ficha destacan las APIs bancarias y los agentes de IA', async
 });
 
 test('la ficha incluye las cinco responsabilidades y los resultados de Wealthreader', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   await page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link', { name: /Wealthreader/ }).hover();
   const ficha = page.getByRole('dialog', { name: 'Wealthreader' });
   const items = ficha.getByRole('region', { name: 'Responsabilidades' }).getByRole('listitem');
@@ -94,7 +94,7 @@ test('la ficha incluye las cinco responsabilidades y los resultados de Wealthrea
 
 test('la ficha de Eserpubli muestra su contenido y alterna con Wealthreader sin salir de la portada', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/es/');
   const lista = page.getByRole('region', { name: 'Experiencia profesional' });
   const filaWealthreader = lista.getByRole('link', { name: /Wealthreader/ });
   const filaEserpubli = lista.getByRole('link', { name: /Eserpubli/ });
@@ -118,7 +118,7 @@ test('la ficha de Eserpubli muestra su contenido y alterna con Wealthreader sin 
     const icono = tecnologias.getByRole('img', { name: nombre, exact: true });
     await expect.poll(() => icono.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   }
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/es/');
 
   await filaEserpubli.click();
   await expect(page).toHaveURL('/es/experiencia/eserpubli/');
@@ -130,14 +130,14 @@ test('la ficha de Eserpubli muestra su contenido y alterna con Wealthreader sin 
   await expect(page).toHaveURL('/es/experiencia/wealthreader/');
   await expect(fichaWealthreader.getByRole('button', { name: 'Cerrar experiencia' })).toBeFocused();
   await page.goBack();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/es/');
   await expect(fichaWealthreader).toBeHidden();
   await expect(filaWealthreader).toBeFocused();
 });
 
 test('Hiberus muestra el logo local y sus tecnologías al levantar la tarjeta', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/es/');
   const lista = page.getByRole('region', { name: 'Experiencia profesional' });
   await lista.getByRole('link', { name: /Hiberus/ }).hover({ timeout: 5000 });
   const ficha = page.getByRole('dialog', { name: 'Hiberus' });
@@ -153,12 +153,12 @@ test('Hiberus muestra el logo local y sus tecnologías al levantar la tarjeta', 
     const icono = tecnologias.getByRole('img', { name: nombre, exact: true });
     await expect.poll(() => icono.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   }
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/es/');
 });
 
 test('en una ventana estrecha con ratón el clic abre la ficha sin que la vista previa tape la fila', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 768 });
-  await page.goto('/');
+  await page.goto('/es/');
   const fila = page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link', { name: /Eserpubli/ });
   const ficha = page.getByRole('dialog', { name: 'Eserpubli' });
 
@@ -174,7 +174,7 @@ test('en una ventana estrecha con ratón el clic abre la ficha sin que la vista 
   await expect(page).toHaveURL('/es/experiencia/eserpubli/');
   await page.keyboard.press('Escape');
   await expect(fila).toBeFocused();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/es/');
   await page.goForward();
   await expect(ficha).toBeVisible();
   await expect(page).toHaveURL('/es/experiencia/eserpubli/');
@@ -184,7 +184,7 @@ test.describe('en pantalla táctil', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
   test('un toque abre la ficha sobre la portada y permite cerrarla', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/es/');
     const fila = page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link', { name: /Wealthreader/ });
     const ficha = page.getByRole('dialog', { name: 'Wealthreader' });
     await fila.tap();
@@ -199,6 +199,6 @@ test.describe('en pantalla táctil', () => {
     await expect(cerrar).toBeInViewport();
     await cerrar.tap();
     await expect(ficha).toBeHidden();
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/es/');
   });
 });

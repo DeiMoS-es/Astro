@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.use({ javaScriptEnabled: false });
 
 test('la portada enlaza a la ficha de Wealthreader y permite abrirla sin JavaScript', async ({ page }) => {
-  expect((await page.goto('/'))?.status()).toBe(200);
+  expect((await page.goto('/es/'))?.status()).toBe(200);
   const experiencia = page.getByRole('region', { name: 'Experiencia profesional' });
   const ficha = experiencia.getByRole('link', { name: /Wealthreader/ });
   const ruta = '/es/experiencia/wealthreader/';
@@ -16,7 +16,7 @@ test('la portada enlaza a la ficha de Wealthreader y permite abrirla sin JavaScr
   expect(respuesta?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1, name: 'Desarrollador backend PHP · Wealthreader' })).toBeVisible();
   await expect(page.getByText('Julio de 2025 – Actualidad', { exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Volver a Experiencia' })).toHaveAttribute('href', '/#experiencia');
+  await expect(page.getByRole('link', { name: 'Volver a Experiencia' })).toHaveAttribute('href', '/es/#experiencia');
 });
 
 test('el detalle directo conserva las responsabilidades y los resultados sin JavaScript', async ({ page }) => {
@@ -35,7 +35,7 @@ test('el detalle directo conserva las responsabilidades y los resultados sin Jav
 });
 
 test('Eserpubli sigue a Wealthreader y conserva su detalle directo sin JavaScript', async ({ page }) => {
-  expect((await page.goto('/'))?.status()).toBe(200);
+  expect((await page.goto('/es/'))?.status()).toBe(200);
   const filas = page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link');
   await expect(filas.nth(0)).toContainText('Wealthreader');
   const eserpubli = filas.nth(1);
@@ -60,11 +60,11 @@ test('Eserpubli sigue a Wealthreader y conserva su detalle directo sin JavaScrip
     /PHP, MySQL, JavaScript y Bootstrap.*necesidades de cada cliente/,
     /Optimización y mantenimiento.*rendimiento y la experiencia de usuario/,
   ]);
-  await expect(page.getByRole('link', { name: 'Volver a Experiencia' })).toHaveAttribute('href', '/#experiencia');
+  await expect(page.getByRole('link', { name: 'Volver a Experiencia' })).toHaveAttribute('href', '/es/#experiencia');
 });
 
 test('Hiberus cierra la cronología y el enlace directo funciona sin JavaScript', async ({ page }) => {
-  expect((await page.goto('/'))?.status()).toBe(200);
+  expect((await page.goto('/es/'))?.status()).toBe(200);
   const filas = page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link');
   await expect(filas).toHaveCount(3);
   await expect(filas.nth(0)).toContainText('Wealthreader');
@@ -86,11 +86,11 @@ test('Hiberus cierra la cronología y el enlace directo funciona sin JavaScript'
     /PHP, HTML5, CSS3, JavaScript y jQuery/,
     /usabilidad.*mantenimiento.*aplicaciones internas y externas/,
   ]);
-  await expect(page.getByRole('link', { name: 'Volver a Experiencia' })).toHaveAttribute('href', '/#experiencia');
+  await expect(page.getByRole('link', { name: 'Volver a Experiencia' })).toHaveAttribute('href', '/es/#experiencia');
 });
 
 test('el isotipo local carga en la fila de Wealthreader y no repite su nombre', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   const experiencia = page.getByRole('region', { name: 'Experiencia profesional' });
   const ficha = experiencia.getByRole('link', { name: /Wealthreader/ });
   const isotipo = ficha.locator('img');

@@ -1,16 +1,20 @@
 ---
-import { eserpubli } from '../data/eserpubli';
 import type { Experience } from '../data/experience';
-import { hiberus } from '../data/hiberus';
-import { wealthreader } from '../data/wealthreader';
+import { copy, type Locale } from '../data/locales';
 import ExperienceResponsibilities from './ExperienceResponsibilities.astro';
 
-const experiences: readonly Experience[] = [wealthreader, eserpubli, hiberus];
+interface Props {
+  locale: Locale;
+  experiences: readonly Experience[];
+}
+
+const { locale, experiences } = Astro.props;
+const text = copy[locale];
 ---
 
-<section id="experiencia" class="experience" aria-labelledby="experience-title">
+<section id={text.experienceAnchor} class="experience" aria-labelledby="experience-title">
   <p class="eyebrow" aria-hidden="true">02 /</p>
-  <h2 id="experience-title">Experiencia profesional</h2>
+  <h2 id="experience-title">{text.experienceTitle}</h2>
   {experiences.map((experience) => {
     const cardId = `${experience.slug}-experience-card`;
     const titleId = `${experience.slug}-experience-title`;
@@ -30,24 +34,24 @@ const experiences: readonly Experience[] = [wealthreader, eserpubli, hiberus];
           </span>
           <span class="experience-meta">
             <span>{experience.period}</span>
-            <span class="experience-action">Ver trabajo <span aria-hidden="true">↗</span></span>
+            <span class="experience-action">{text.viewWork} <span aria-hidden="true">↗</span></span>
           </span>
         </a>
 
         <div id={cardId} class="experience-card" popover="auto" role="dialog" aria-labelledby={titleId}>
           <div class="card-toolbar">
-            <p class="eyebrow">Experiencia</p>
-            <button class="experience-close" type="button" aria-label="Cerrar experiencia"><span aria-hidden="true">×</span></button>
+            <p class="eyebrow">{text.experience}</p>
+            <button class="experience-close" type="button" aria-label={text.close}><span aria-hidden="true">×</span></button>
           </div>
-          <div class="card-content" tabindex="0" role="region" aria-label="Detalles de la experiencia">
+          <div class="card-content" tabindex="0" role="region" aria-label={text.details}>
             <div>
               <h3 id={titleId}>{experience.company}</h3>
               <p class="card-role">{experience.role}</p>
               <p class="card-focus">{experience.focus}</p>
               <p class="card-period">{experience.period}</p>
-              <h4 class="eyebrow">Sobre el trabajo</h4>
+              <h4 class="eyebrow">{text.about}</h4>
               <p class="card-summary">{experience.summary}</p>
-              <ExperienceResponsibilities items={experience.responsibilities} headingLevel={4} headingId={`${experience.slug}-responsibilities`} />
+              <ExperienceResponsibilities items={experience.responsibilities} headingLevel={4} headingId={`${experience.slug}-responsibilities`} label={text.responsibilities} />
             </div>
             <div>
               {experience.symbol && (
@@ -55,7 +59,7 @@ const experiences: readonly Experience[] = [wealthreader, eserpubli, hiberus];
                   <img src={experience.symbol.src} alt="" width={experience.symbol.width} height={experience.symbol.height} />
                 </div>
               )}
-              <h4 id={technologyId} class="eyebrow">Tecnologías</h4>
+              <h4 id={technologyId} class="eyebrow">{text.technologies}</h4>
               <ul class="card-technologies" role="list" aria-labelledby={technologyId}>
                 {experience.technologies.map(({ name, icon }) => (
                   <li title={name}><img src={icon} alt={name} width="32" height="32" /></li>
@@ -63,7 +67,7 @@ const experiences: readonly Experience[] = [wealthreader, eserpubli, hiberus];
               </ul>
               {!!experience.highlights?.length && (
                 <>
-                  <h4 class="eyebrow card-results-title">Resultados</h4>
+                  <h4 class="eyebrow card-results-title">{text.results}</h4>
                   <dl class="card-results">
                     {experience.highlights.map(({ value, description }) => (
                       <div><dt>{value}</dt><dd>{description}</dd></div>
