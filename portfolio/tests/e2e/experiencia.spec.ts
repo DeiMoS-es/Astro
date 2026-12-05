@@ -37,7 +37,6 @@ test('el detalle directo conserva las responsabilidades y los resultados sin Jav
 test('Eserpubli sigue a Wealthreader y conserva su detalle directo sin JavaScript', async ({ page }) => {
   expect((await page.goto('/'))?.status()).toBe(200);
   const filas = page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link');
-  await expect(filas).toHaveCount(2);
   await expect(filas.nth(0)).toContainText('Wealthreader');
   const eserpubli = filas.nth(1);
   await expect(eserpubli).toContainText('Eserpubli');
@@ -60,6 +59,32 @@ test('Eserpubli sigue a Wealthreader y conserva su detalle directo sin JavaScrip
   await expect(page.getByRole('region', { name: 'Responsabilidades' }).getByRole('listitem')).toHaveText([
     /PHP, MySQL, JavaScript y Bootstrap.*necesidades de cada cliente/,
     /Optimización y mantenimiento.*rendimiento y la experiencia de usuario/,
+  ]);
+  await expect(page.getByRole('link', { name: 'Volver a Experiencia' })).toHaveAttribute('href', '/#experiencia');
+});
+
+test('Hiberus cierra la cronología y el enlace directo funciona sin JavaScript', async ({ page }) => {
+  expect((await page.goto('/'))?.status()).toBe(200);
+  const filas = page.getByRole('region', { name: 'Experiencia profesional' }).getByRole('link');
+  await expect(filas).toHaveCount(3);
+  await expect(filas.nth(0)).toContainText('Wealthreader');
+  await expect(filas.nth(1)).toContainText('Eserpubli');
+  const hiberus = filas.nth(2);
+  await expect(hiberus).toContainText('Hiberus');
+  await expect(hiberus).toContainText('Julio de 2022 – Febrero de 2025');
+  await expect(hiberus).toHaveAttribute('href', '/es/experiencia/hiberus/');
+  await expect(hiberus.locator('img')).toHaveAttribute('src', '/images/experience/hiberus-logo.jpg');
+
+  const [respuesta] = await Promise.all([
+    page.waitForResponse((response) => response.request().isNavigationRequest() && new URL(response.url()).pathname === '/es/experiencia/hiberus/'),
+    hiberus.click(),
+  ]);
+  expect(respuesta.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1, name: 'Desarrollador full-stack · Hiberus' })).toBeVisible();
+  await expect(page.getByText(/plataforma web de RTVE/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Responsabilidades' }).getByRole('listitem')).toHaveText([
+    /PHP, HTML5, CSS3, JavaScript y jQuery/,
+    /usabilidad.*mantenimiento.*aplicaciones internas y externas/,
   ]);
   await expect(page.getByRole('link', { name: 'Volver a Experiencia' })).toHaveAttribute('href', '/#experiencia');
 });

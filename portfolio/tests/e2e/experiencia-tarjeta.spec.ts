@@ -135,6 +135,27 @@ test('la ficha de Eserpubli muestra su contenido y alterna con Wealthreader sin 
   await expect(filaWealthreader).toBeFocused();
 });
 
+test('Hiberus muestra el logo local y sus tecnologías al levantar la tarjeta', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const lista = page.getByRole('region', { name: 'Experiencia profesional' });
+  await lista.getByRole('link', { name: /Hiberus/ }).hover({ timeout: 5000 });
+  const ficha = page.getByRole('dialog', { name: 'Hiberus' });
+  await expect(ficha).toBeVisible();
+  await expect(ficha.getByText(/plataforma web de RTVE/)).toBeVisible();
+  await expect(ficha.getByRole('heading', { name: 'Resultados' })).toHaveCount(0);
+  const logo = ficha.locator('img[src="/images/experience/hiberus-logo.jpg"]');
+  await expect(logo).toHaveAttribute('alt', '');
+  await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const tecnologias = ficha.getByRole('list', { name: 'Tecnologías' });
+  await expect(tecnologias.getByRole('img')).toHaveCount(5);
+  for (const nombre of ['PHP', 'HTML5', 'CSS3', 'JavaScript', 'jQuery']) {
+    const icono = tecnologias.getByRole('img', { name: nombre, exact: true });
+    await expect.poll(() => icono.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(page).toHaveURL('/');
+});
+
 test('en una ventana estrecha con ratón el clic abre la ficha sin que la vista previa tape la fila', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 768 });
   await page.goto('/');
