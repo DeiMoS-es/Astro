@@ -1,0 +1,418 @@
+---
+import { eserpubli } from '../data/eserpubli';
+import type { Experience } from '../data/experience';
+import { wealthreader } from '../data/wealthreader';
+import ExperienceResponsibilities from './ExperienceResponsibilities.astro';
+
+const experiences: readonly Experience[] = [wealthreader, eserpubli];
+---
+
+<section id="experiencia" class="experience" aria-labelledby="experience-title">
+  <p class="eyebrow" aria-hidden="true">02 /</p>
+  <h2 id="experience-title">Experiencia profesional</h2>
+  {experiences.map((experience) => {
+    const cardId = `${experience.slug}-experience-card`;
+    const titleId = `${experience.slug}-experience-title`;
+    const technologyId = `${experience.slug}-experience-technologies`;
+    const initial = experience.company[0];
+
+    return (
+      <>
+        <a class="experience-row" href={experience.href} data-experience-card={cardId}>
+          {experience.symbol
+            ? <img src={experience.symbol.src} alt="" width={experience.symbol.width} height={experience.symbol.height} />
+            : <span class="experience-monogram" aria-hidden="true">{initial}</span>}
+          <span class="experience-role">
+            <strong>{experience.company}</strong>
+            <span>{experience.role}</span>
+            <small class="experience-focus">{experience.focus}</small>
+          </span>
+          <span class="experience-meta">
+            <span>{experience.period}</span>
+            <span class="experience-action">Ver trabajo <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+
+        <div id={cardId} class="experience-card" popover="auto" role="dialog" aria-labelledby={titleId}>
+          <div class="card-toolbar">
+            <p class="eyebrow">Experiencia</p>
+            <button class="experience-close" type="button" aria-label="Cerrar experiencia"><span aria-hidden="true">×</span></button>
+          </div>
+          <div class="card-content" tabindex="0" role="region" aria-label="Detalles de la experiencia">
+            <div>
+              <h3 id={titleId}>{experience.company}</h3>
+              <p class="card-role">{experience.role}</p>
+              <p class="card-focus">{experience.focus}</p>
+              <p class="card-period">{experience.period}</p>
+              <h4 class="eyebrow">Sobre el trabajo</h4>
+              <p class="card-summary">{experience.summary}</p>
+              <ExperienceResponsibilities items={experience.responsibilities} headingLevel={4} headingId={`${experience.slug}-responsibilities`} />
+            </div>
+            <div>
+              {experience.symbol && (
+                <div class="card-symbol">
+                  <img src={experience.symbol.src} alt="" width={experience.symbol.width} height={experience.symbol.height} />
+                </div>
+              )}
+              <h4 id={technologyId} class="eyebrow">Tecnologías</h4>
+              <ul class="card-technologies" role="list" aria-labelledby={technologyId}>
+                {experience.technologies.map(({ name, icon }) => (
+                  <li title={name}><img src={icon} alt={name} width="32" height="32" /></li>
+                ))}
+              </ul>
+              {!!experience.highlights?.length && (
+                <>
+                  <h4 class="eyebrow card-results-title">Resultados</h4>
+                  <dl class="card-results">
+                    {experience.highlights.map(({ value, description }) => (
+                      <div><dt>{value}</dt><dd>{description}</dd></div>
+                    ))}
+                  </dl>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  })}
+</section>
+
+<script>
+  const activeDetail = () => history.state?.experienceDetail === location.pathname ? location.pathname : null;
+  // Match the side-by-side layout; the lower tray can cover its trigger on narrow windows.
+  const sideBySide = window.matchMedia('(min-width: 62rem)');
+
+  for (const trigger of document.querySelectorAll<HTMLAnchorElement>('[data-experience-card]')) {
+    const card = document.getElementById(trigger.dataset.experienceCard ?? '');
+    const close = card?.querySelector<HTMLButtonElement>('.experience-close');
+    if (!card || !close || typeof card.showPopover !== 'function') continue;
+
+    const isDetailEntry = () => activeDetail() === trigger.pathname;
+    const isOpen = () => card.matches(':popover-open');
+    const show = () => { if (!isOpen()) card.showPopover(); };
+    let activated = false;
+
+    const activate = () => {
+      activated = true;
+      show();
+      close.focus({ preventScroll: true });
+    };
+
+    trigger.setAttribute('aria-controls', card.id);
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    trigger.addEventListener('pointerenter', (event) => {
+      // Previews do not change the URL or replace an explicitly opened card.
+      if (event.pointerType === 'mouse' && sideBySide.matches && !activeDetail()) show();
+    });
+    sideBySide.addEventListener('change', () => {
+      if (!sideBySide.matches && !activeDetail() && isOpen()) card.hidePopover();
+    });
+    trigger.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      if (!isDetailEntry()) {
+        const state = { experienceDetail: trigger.pathname };
+        if (activeDetail()) history.replaceState(state, '', trigger.href);
+        else history.pushState(state, '', trigger.href);
+      }
+      activate();
+    });
+    close.addEventListener('click', () => card.hidePopover());
+
+    card.addEventListener('toggle', () => {
+      trigger.setAttribute('aria-expanded', String(isOpen()));
+      if (isOpen() || !activated) return;
+      activated = false;
+      const current = activeDetail();
+      if (current === trigger.pathname) history.back();
+      if (!current || current === trigger.pathname) trigger.focus({ preventScroll: true });
+    });
+    window.addEventListener('popstate', () => {
+      if (isDetailEntry()) activate();
+      else if (isOpen()) card.hidePopover();
+    });
+  }
+</script>
+
+<style>
+  .experience {
+    margin-block-start: clamp(2.5rem, 8vw, 5rem);
+    max-inline-size: 40rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.4rem;
+    color: #1020f5;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .experience h2 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    line-height: 1.15;
+  }
+
+  .experience-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.35rem 1rem;
+    align-items: center;
+    padding: 1rem;
+    border-block-end: 1px solid #ded8ce;
+    border-inline-start: 3px solid transparent;
+    border-radius: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .experience-row[aria-expanded] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .experience-row:hover,
+  .experience-row[aria-expanded='true'] {
+    border-inline-start-color: #1020f5;
+    background: #dfdff1;
+  }
+
+  .experience-row img,
+  .experience-monogram {
+    inline-size: clamp(3.75rem, 8vw, 6.5rem);
+    block-size: auto;
+  }
+
+  .experience-row img {
+    max-block-size: 4.5rem;
+    object-fit: contain;
+  }
+
+  .experience-monogram {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.65;
+    border-radius: 0.3rem;
+    color: #0f3554;
+    background: #e7e5df;
+    font: 700 1.65rem/1 Fraunces, Georgia, serif;
+  }
+
+  .experience-role strong {
+    display: block;
+    font: 700 clamp(1.25rem, 2vw, 1.75rem)/1.15 Fraunces, Georgia, serif;
+  }
+
+  .experience-focus {
+    display: block;
+    margin-block-start: 0.15rem;
+    font-size: 0.875rem;
+    color: #373645;
+  }
+
+  .experience-meta {
+    grid-column: 2;
+  }
+
+  .experience-action {
+    display: block;
+    color: #1020f5;
+    text-decoration: underline;
+    text-underline-offset: 0.14em;
+  }
+
+  .experience-row:focus-visible,
+  .experience-close:focus-visible {
+    outline: 2px solid #1020f5;
+    outline-offset: 4px;
+  }
+
+  .experience-card {
+    --card-max-height: calc(100dvh - 2rem);
+    --card-toolbar-height: 3.5rem;
+    --card-inline-padding: clamp(1rem, 3.5vw, 3rem);
+    position: fixed;
+    inset: auto 1rem 1rem;
+    display: none;
+    box-sizing: border-box;
+    inline-size: auto;
+    max-inline-size: none;
+    margin: 0;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid #ded8ce;
+    border-radius: 0.875rem;
+    color: #11121c;
+    background: #f5f0e8;
+    box-shadow: 0 1.25rem 3.25rem #11121c33, 0 0.4rem 1.2rem #11121c17;
+  }
+
+  .experience-card:popover-open {
+    display: block;
+    animation: lift 160ms ease-out;
+  }
+
+  .card-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    block-size: var(--card-toolbar-height);
+    padding-inline: var(--card-inline-padding) 0.55rem;
+    border-block-end: 1px solid #ded8ce;
+  }
+
+  .card-toolbar .eyebrow {
+    margin: 0;
+  }
+
+  .card-content {
+    box-sizing: border-box;
+    display: grid;
+    gap: 1.5rem;
+    max-block-size: calc(var(--card-max-height) - var(--card-toolbar-height) - 2px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 1rem var(--card-inline-padding) clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  .card-content:focus-visible {
+    outline: 2px solid #1020f5;
+    outline-offset: -4px;
+  }
+
+  .experience-card::backdrop {
+    pointer-events: none;
+  }
+
+  .experience-card h3 {
+    margin: 0;
+    font: 700 clamp(2rem, 3.1vw, 3.125rem)/1 Fraunces, Georgia, serif;
+    overflow-wrap: anywhere;
+  }
+
+  .card-role {
+    margin: 0.35rem 0 0;
+    font-size: 1.125rem;
+  }
+
+  .card-focus {
+    margin: 0.2rem 0;
+    color: #1020f5;
+    font-weight: 600;
+  }
+
+  .card-period {
+    margin: 0 0 1.5rem;
+  }
+
+  .card-summary {
+    margin: 0;
+  }
+
+  .card-symbol {
+    display: grid;
+    place-items: center;
+    margin-block-end: 1rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: 0.5rem;
+    background: #dfdff1;
+  }
+
+  .card-symbol img {
+    inline-size: min(100%, 12rem);
+    block-size: auto;
+    max-block-size: 6.25rem;
+    object-fit: contain;
+  }
+
+  .card-technologies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card-technologies li {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 2.75rem;
+    aspect-ratio: 1;
+    border: 1px solid #ded8ce;
+    border-radius: 0.35rem;
+  }
+
+  .card-technologies img {
+    inline-size: 2rem;
+    block-size: 2rem;
+    object-fit: contain;
+  }
+
+  .card-results-title {
+    margin-block-start: 1.25rem;
+  }
+
+  .card-results {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+  }
+
+  .card-results div {
+    padding-block-start: 0.65rem;
+    border-block-start: 1px solid #ded8ce;
+  }
+
+  .card-results dt {
+    font: 700 1.35rem/1.2 Fraunces, Georgia, serif;
+  }
+
+  .card-results dd {
+    margin: 0.15rem 0 0;
+  }
+
+  .experience-close {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid #ded8ce;
+    border-radius: 50%;
+    color: inherit;
+    background: #f5f0e8;
+    font: 1.6rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  @media (min-width: 46rem) {
+    .experience-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .experience-meta { grid-column: 3; text-align: end; }
+  }
+
+  @media (min-width: 62rem) {
+    .experience { max-inline-size: min(40rem, 39vw); }
+    .experience-card {
+      --card-max-height: min(44rem, 76dvh, calc(100dvh - 4rem));
+      inset: auto clamp(1.25rem, 2vw, 2.5rem) 2rem auto;
+      inline-size: min(51rem, 53vw);
+    }
+
+    .card-content {
+      grid-template-columns: 1.25fr 0.95fr;
+    }
+  }
+
+  @keyframes lift {
+    from { opacity: 0; transform: translateY(0.65rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .experience-card:popover-open { animation: none; }
+  }
+</style>

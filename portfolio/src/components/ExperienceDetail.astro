@@ -1,0 +1,110 @@
+---
+import ExperienceResponsibilities from './ExperienceResponsibilities.astro';
+import type { Experience } from '../data/experience';
+import '../styles/editorial-typography.css';
+
+interface Props {
+  experience: Experience;
+}
+
+const { experience } = Astro.props;
+const title = `${experience.role} · ${experience.company}`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <main>
+      <a href="/#experiencia">Volver a Experiencia</a>
+      <h1>{title}</h1>
+      <p class="focus">{experience.focus}</p>
+      <p class="period">{experience.period}</p>
+      <p>{experience.summary}</p>
+      <ExperienceResponsibilities items={experience.responsibilities} headingLevel={2} />
+      {!!experience.highlights?.length && (
+        <section class="results" aria-labelledby="experience-results">
+          <h2 id="experience-results">Resultados</h2>
+          <dl>
+            {experience.highlights.map(({ value, description }) => (
+              <div><dt>{value}</dt><dd>{description}</dd></div>
+            ))}
+          </dl>
+        </section>
+      )}
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    color: #11121c;
+    background: #f5f0e8;
+    line-height: 1.55;
+  }
+
+  main {
+    max-inline-size: 55rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 8vw, 5rem) clamp(1rem, 5vw, 4rem);
+  }
+
+  a {
+    color: #1020f5;
+  }
+
+  a:focus-visible {
+    outline: 2px solid #1020f5;
+    outline-offset: 4px;
+  }
+
+  h1 {
+    margin: 1.25rem 0 0;
+    font-size: clamp(2rem, 6vw, 3.75rem);
+    line-height: 1.1;
+  }
+
+  p {
+    max-inline-size: 48ch;
+    font-size: 1.125rem;
+  }
+
+  .focus {
+    margin: 0.55rem 0 0;
+    color: #1020f5;
+    font-weight: 600;
+  }
+
+  .period {
+    margin-block-start: 0.25rem;
+  }
+
+  .results {
+    margin-block-start: 1.5rem;
+  }
+
+  .results h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .results dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin: 0;
+  }
+
+  .results dt {
+    font: 700 1.4rem/1.2 Fraunces, Georgia, serif;
+  }
+
+  .results dd {
+    margin: 0.2rem 0 0;
+  }
+</style>

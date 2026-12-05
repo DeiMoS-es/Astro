@@ -1,0 +1,45 @@
+---
+interface Props {
+  items: readonly { title: string; description: string }[];
+  headingLevel: 2 | 4;
+  headingId?: string;
+}
+
+const { items, headingLevel, headingId = 'experience-responsibilities' } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h4';
+---
+
+<section aria-labelledby={headingId}>
+  <Heading id={headingId}>Responsabilidades</Heading>
+  <ul>
+    {items.map(({ title, description }) => (
+      <li><strong>{title}.</strong> {description}</li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  section {
+    margin-block-start: 1.5rem;
+  }
+
+  h2,
+  h4 {
+    margin: 0 0 0.5rem;
+    color: #1020f5;
+    font: 700 0.8125rem/1.5 'Source Sans 3', system-ui, sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding-inline-start: 1.15rem;
+  }
+
+  li::marker {
+    color: #1020f5;
+  }
+</style>
