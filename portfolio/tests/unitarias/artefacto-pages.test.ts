@@ -81,11 +81,38 @@ describe('Cloudflare Pages artifact preparation', () => {
     }
   });
 
+  test('requires a regular top-level 404.html before writing rule output', async () => {
+    const scratch = await mkdtemp(join(tmpdir(), 'portfolio-pages-404-'));
+
+    try {
+      for (const invalid404 of ['absent', 'directory'] as const) {
+        const dist = join(scratch, invalid404, 'dist');
+        const publicDirectory = join(scratch, invalid404, 'public');
+        await mkdir(join(dist, 'es'), { recursive: true });
+        await mkdir(publicDirectory, { recursive: true });
+        await writeFile(join(dist, 'es', 'index.html'), '<!doctype html><title>Home</title>');
+        if (invalid404 === 'directory') await mkdir(join(dist, '404.html'));
+        await writeFile(join(dist, '_headers'), 'unchanged headers');
+        await writeFile(join(dist, '_redirects'), 'unchanged redirects');
+        await writeFile(join(publicDirectory, '_redirects'), '/ /es/ 302\n');
+        await writeFile(join(publicDirectory, '_headers'), `/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' __ASTRO_INLINE_SCRIPT_HASHES__; style-src 'self' 'unsafe-inline'\n`);
+        const headersBefore = Array.from(await readFile(join(dist, '_headers')) as Uint8Array);
+        const redirectsBefore = Array.from(await readFile(join(dist, '_redirects')) as Uint8Array);
+
+        await expect(preparePagesArtifact({ distDirectory: dist, publicDirectory })).rejects.toThrow(/404\.html/i);
+        expect(Array.from(await readFile(join(dist, '_headers')) as Uint8Array)).toEqual(headersBefore);
+        expect(Array.from(await readFile(join(dist, '_redirects')) as Uint8Array)).toEqual(redirectsBefore);
+      }
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
+  });
+
   test('rejects advanced-mode and Functions directories before writing rule output', async () => {
     const scratch = await mkdtemp(join(tmpdir(), 'portfolio-pages-static-only-'));
 
     try {
-      for (const reservedDirectory of ['_worker.js', 'functions']) {
+      for (const reservedDirectory of ['_worker.js', '_routes.json', 'functions']) {
         const dist = join(scratch, reservedDirectory.replace('.', '-'), 'dist');
         const publicDirectory = join(scratch, reservedDirectory.replace('.', '-'), 'public');
         await mkdir(join(dist, 'es'), { recursive: true });

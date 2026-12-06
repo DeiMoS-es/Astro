@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -11,8 +11,8 @@ const listArtifactEntries = async (directory) => {
   const nested = await Promise.all(entries.map(async (entry) => {
     const path = join(directory, entry.name);
     return entry.isDirectory()
-      ? [{ path, isDirectory: true }, ...await listArtifactEntries(path)]
-      : [{ path, isDirectory: false }];
+      ? [{ path, isDirectory: true, isFile: false }, ...await listArtifactEntries(path)]
+      : [{ path, isDirectory: false, isFile: entry.isFile() }];
   }));
   return nested.flat();
 };
@@ -36,10 +36,12 @@ export const preparePagesArtifact = async ({
   });
   if (forbidden) throw new Error(`Cloudflare Pages static-only artifact cannot contain ${relative(dist, forbidden.path).replaceAll('\\', '/')}`);
 
-  const files = entries.filter((entry) => !entry.isDirectory).map((entry) => entry.path);
+  const notFoundPage = entries.find(({ path }) => relative(dist, path).replaceAll('\\', '/') === '404.html');
+  if (!notFoundPage?.isFile) throw new Error('Cloudflare Pages preparation requires a regular top-level 404.html file.');
+
+  const files = entries.filter((entry) => entry.isFile).map((entry) => entry.path);
   const htmlFiles = files.filter((path) => path.toLowerCase().endsWith('.html'));
   if (htmlFiles.length === 0) throw new Error('Cloudflare Pages preparation requires emitted HTML files.');
-  await stat(join(dist, '404.html'));
 
   const scripts = (await Promise.all(htmlFiles.map(async (path) => inlineScriptSources(await readFile(path, 'utf8'))))).flat();
   const hashes = [...new Set(scripts.map(scriptHash))].sort();
