@@ -6,9 +6,11 @@ interface Props {
   eyebrow: string;
   action: string;
   actionHref: string;
+  secondaryAction: string;
+  secondaryActionHref: string;
 }
 
-const { intro, emphasis, description, eyebrow, action, actionHref } = Astro.props;
+const { intro, emphasis, description, eyebrow, action, actionHref, secondaryAction, secondaryActionHref } = Astro.props;
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -16,7 +18,10 @@ const { intro, emphasis, description, eyebrow, action, actionHref } = Astro.prop
     <p class="eyebrow">{eyebrow}</p>
     <h2 id="hero-title" class="tagline">{intro} <em>{emphasis}</em></h2>
     <p class="description">{description}</p>
-    <a class="hero-action" href={actionHref}>{action} <span aria-hidden="true">↘</span></a>
+    <div class="hero-actions">
+      <a class="hero-action primary" href={actionHref}>{action} <span aria-hidden="true">↘</span></a>
+      <a class="hero-action secondary" href={secondaryActionHref}>{secondaryAction}</a>
+    </div>
   </div>
   <div class="hero-geometry" data-hero-geometry aria-hidden="true">
     <span class="blue-plane"></span>
@@ -66,13 +71,19 @@ const { intro, emphasis, description, eyebrow, action, actionHref } = Astro.prop
     font-size: clamp(1rem, 2vw, 1.25rem);
   }
 
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 1.75rem;
+  }
+
   .hero-action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 1rem;
     min-block-size: 3rem;
-    margin-block-start: 1.75rem;
     padding-inline: 1.5rem;
     border: 2px solid var(--accent);
     border-radius: 0.65rem;
@@ -82,7 +93,14 @@ const { intro, emphasis, description, eyebrow, action, actionHref } = Astro.prop
     text-decoration: none;
   }
 
-  .hero-action:hover { background: #0714c9; }
+  .hero-action.primary:hover { background: #0714c9; }
+
+  .hero-action.secondary {
+    color: var(--ink);
+    background: transparent;
+  }
+
+  .hero-action.secondary:hover { color: var(--accent); }
 
   .hero-action:focus-visible {
     outline: 2px solid var(--ink);

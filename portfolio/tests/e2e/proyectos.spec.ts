@@ -16,7 +16,7 @@ const localizedEmptyStates = [
   {
     path: '/es/',
     navigation: 'Principal',
-    navigationLinks: ['Inicio', 'Proyectos', 'Experiencia'],
+    navigationLinks: ['Inicio', 'Proyectos', 'Experiencia', 'Sobre mí', 'Servicios', 'Contacto'],
     link: 'Proyectos',
     anchor: '#proyectos',
     heading: 'Proyectos seleccionados',
@@ -26,7 +26,7 @@ const localizedEmptyStates = [
   {
     path: '/en/',
     navigation: 'Main',
-    navigationLinks: ['Home', 'Projects', 'Experience'],
+    navigationLinks: ['Home', 'Projects', 'Experience', 'About me', 'Services', 'Contact'],
     link: 'Projects',
     anchor: '#projects',
     heading: 'Selected projects',

@@ -8,6 +8,8 @@ const localizedHero = [
     eyebrow: 'DESARROLLADOR FULL STACK',
     action: 'Experiencia',
     target: '#experiencia',
+    secondaryAction: 'Contacto',
+    secondaryTarget: '#contacto',
   },
   {
     path: '/en/',
@@ -16,6 +18,8 @@ const localizedHero = [
     eyebrow: 'FULL STACK DEVELOPER',
     action: 'Experience',
     target: '#experience',
+    secondaryAction: 'Contact',
+    secondaryTarget: '#contact',
   },
 ] as const;
 
@@ -29,6 +33,7 @@ for (const hero of localizedHero) {
     await expect(region.getByText(hero.eyebrow, { exact: true })).toBeVisible();
     await expect(region.getByText(hero.description, { exact: true })).toBeVisible();
     await expect(region.getByRole('link', { name: hero.action, exact: true })).toHaveAttribute('href', hero.target);
+    await expect(region.getByRole('link', { name: hero.secondaryAction, exact: true })).toHaveAttribute('href', hero.secondaryTarget);
     await expect(region.locator('[data-hero-geometry]')).toHaveAttribute('aria-hidden', 'true');
     await expect(region.locator('img')).toHaveCount(0);
     await expect(region).not.toContainText(/\+4|10\+|projects launched|proyectos lanzados/i);

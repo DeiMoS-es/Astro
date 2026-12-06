@@ -1,0 +1,55 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  eyebrow: string;
+  lead: string;
+  availability: string;
+}
+
+const { id, title, eyebrow, lead, availability } = Astro.props;
+---
+
+<section id={id} class="contact-section" aria-labelledby={`${id}-title`}>
+  <div>
+    <p class="eyebrow">{eyebrow}</p>
+    <h2 id={`${id}-title`}>{title}</h2>
+  </div>
+  <div class="contact-copy">
+    <p class="lead">{lead}</p>
+    <p class="availability">{availability}</p>
+  </div>
+</section>
+
+<style>
+  .contact-section {
+    display: grid;
+    gap: 2rem 4rem;
+    padding-block: clamp(4rem, 8vw, 7rem);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.75rem;
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+  }
+
+  .contact-copy { max-inline-size: 42rem; align-self: end; }
+  .lead { margin: 0 0 1rem; font-family: Fraunces, Georgia, serif; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.12; }
+  .availability { margin: 0; padding-block-start: 1rem; border-block-start: 1px solid var(--rule); }
+
+  @media (min-width: 48rem) {
+    .contact-section { grid-template-columns: minmax(15rem, 0.8fr) minmax(24rem, 1.2fr); }
+  }
+</style>

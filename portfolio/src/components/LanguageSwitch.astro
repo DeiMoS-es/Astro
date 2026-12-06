@@ -6,22 +6,29 @@ interface Props {
   href?: string;
   projectsHref?: string;
   experienceHref?: string;
+  profileHref?: string;
+  servicesHref?: string;
+  contactHref?: string;
 }
 
-const { locale, href, projectsHref, experienceHref } = Astro.props;
+const { locale, href, projectsHref, experienceHref, profileHref, servicesHref, contactHref } = Astro.props;
 const alternate = alternateLocale(locale);
 const language = { es: 'Español', en: 'English' };
+const sectionLinks = [
+  { className: 'projects-link', href: projectsHref },
+  { className: 'experience-link', href: experienceHref },
+  { className: 'profile-link', href: profileHref },
+  { className: 'services-link', href: servicesHref },
+  { className: 'contact-link', href: contactHref },
+].filter((link): link is { className: string; href: string } => Boolean(link.href));
 ---
 
 <div class="language-switch" role="group" aria-label={copy[locale].language}>
   <span aria-current="true" lang={locale} title={language[locale]}>{locale.toUpperCase()}</span>
-  {href && <a class:list={[(projectsHref || experienceHref) && 'default-link']} href={href} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>}
-  {projectsHref && (
-    <a class="projects-link" href={projectsHref} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>
-  )}
-  {experienceHref && (
-    <a class="experience-link" href={experienceHref} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>
-  )}
+  {href && <a class:list={[sectionLinks.length > 0 && 'default-link']} href={href} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>}
+  {sectionLinks.map((link) => (
+    <a class={link.className} href={link.href} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>
+  ))}
 </div>
 
 <style>
@@ -46,10 +53,12 @@ const language = { es: 'Español', en: 'English' };
 
   a { color: var(--accent); }
   a:focus-visible { outline: 2px solid currentColor; }
-  .projects-link, .experience-link { display: none; }
+  .projects-link, .experience-link, .profile-link, .services-link, .contact-link { display: none; }
 
-  :global(body:has(:is(#proyectos, #projects):target)) .default-link,
-  :global(body:has(:is(#experiencia, #experience):target)) .default-link { display: none; }
+  :global(body:has(:is(#proyectos, #projects, #experiencia, #experience, #perfil, #profile, #servicios, #services, #contacto, #contact):target)) .default-link { display: none; }
   :global(body:has(:is(#proyectos, #projects):target)) .projects-link,
-  :global(body:has(:is(#experiencia, #experience):target)) .experience-link { display: grid; }
+  :global(body:has(:is(#experiencia, #experience):target)) .experience-link,
+  :global(body:has(:is(#perfil, #profile):target)) .profile-link,
+  :global(body:has(:is(#servicios, #services):target)) .services-link,
+  :global(body:has(:is(#contacto, #contact):target)) .contact-link { display: grid; }
 </style>

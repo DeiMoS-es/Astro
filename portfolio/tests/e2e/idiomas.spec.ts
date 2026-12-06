@@ -31,6 +31,23 @@ test('el selector cambia de idioma sin perder la sección de proyectos', async (
   await expect(page.getByRole('region', { name: 'Selected projects' })).toBeVisible();
 });
 
+test('el selector cambia de idioma sin perder las nuevas secciones editoriales', async ({ page }) => {
+  const sections = [
+    { source: '/es/#perfil', target: '/en/#profile', heading: 'About me' },
+    { source: '/es/#servicios', target: '/en/#services', heading: 'Services' },
+    { source: '/es/#contacto', target: '/en/#contact', heading: 'Contact' },
+  ] as const;
+
+  for (const section of sections) {
+    await page.goto(section.source);
+    const english = page.getByRole('link', { name: 'English' });
+    await expect(english).toHaveAttribute('href', section.target);
+    await english.click();
+    await expect(page).toHaveURL(section.target);
+    await expect(page.getByRole('region', { name: section.heading })).toBeVisible();
+  }
+});
+
 test('la tarjeta en inglés conserva el enlace localizado y Atrás vuelve a la portada', async ({ page }) => {
   await page.goto('/en/');
   await page.getByRole('link', { name: /Hiberus/ }).click();

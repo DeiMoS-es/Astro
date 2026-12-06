@@ -1,0 +1,97 @@
+---
+import type { EditorialProfile } from '../data/profile';
+
+interface Props {
+  id: string;
+  title: string;
+  eyebrow: string;
+  lead: string;
+  capabilities: EditorialProfile['capabilities'];
+}
+
+const { id, title, eyebrow, lead, capabilities } = Astro.props;
+---
+
+<section id={id} class="services-section" aria-labelledby={`${id}-title`}>
+  <div class="section-heading">
+    <p>{eyebrow}</p>
+    <h2 id={`${id}-title`}>{title}</h2>
+    <p class="lead">{lead}</p>
+  </div>
+  {capabilities.length > 0 && (
+    <div class="capabilities">
+      {capabilities.map((capability, index) => (
+        <article>
+          <span aria-hidden="true">0{index + 1} /</span>
+          <h3>{capability.title}</h3>
+          <p>{capability.description}</p>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
+
+<style>
+  .services-section {
+    padding-block: clamp(4rem, 9vw, 8rem);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .section-heading {
+    display: grid;
+    gap: 1rem 3rem;
+    margin-block-end: 2.5rem;
+  }
+
+  .section-heading > p:first-child {
+    margin: 0;
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+  }
+
+  .lead { max-inline-size: 42rem; margin: 0; font-size: 1.1rem; }
+
+  .capabilities {
+    display: grid;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  article {
+    padding: 1.5rem 0;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  article > span {
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+  }
+
+  h3 {
+    margin: 1rem 0 0.5rem;
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    line-height: 1;
+  }
+
+  article p { max-inline-size: 34rem; margin: 0; }
+
+  @media (min-width: 48rem) {
+    .section-heading { grid-template-columns: minmax(14rem, 0.7fr) minmax(20rem, 1fr); align-items: end; }
+    .section-heading > p:first-child { grid-column: 1 / -1; }
+    .capabilities { grid-template-columns: repeat(3, 1fr); }
+    article { padding: 1.75rem; border-inline-end: 1px solid var(--rule); }
+    article:last-child { border-inline-end: 0; }
+  }
+</style>

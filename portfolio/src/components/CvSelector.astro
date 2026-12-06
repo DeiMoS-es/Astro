@@ -1,0 +1,96 @@
+---
+import { getCvOptions, type PublicCvInventory } from '../data/cv';
+import type { Locale } from '../data/locales';
+
+interface Props {
+  locale: Locale;
+  inventory: PublicCvInventory;
+}
+
+const { locale, inventory } = Astro.props;
+const options = getCvOptions(inventory);
+const labels = {
+  es: {
+    group: 'CV público',
+    summary: 'Descargar CV',
+    unavailable: 'Todavía no hay un PDF público aprobado.',
+    download: 'Descargar',
+  },
+  en: {
+    group: 'Public CV',
+    summary: 'Download CV',
+    unavailable: 'There is no approved public PDF yet.',
+    download: 'Download',
+  },
+} as const;
+const language = { es: 'Español', en: 'English' } as const;
+const text = labels[locale];
+---
+
+<div class="cv-selector" role="group" aria-label={text.group}>
+  <details>
+    <summary>{text.summary} <span aria-hidden="true">↓</span></summary>
+    <div class="cv-panel">
+      {options.map((option) => (
+        <div class="cv-option">
+          <strong lang={option.locale}>{language[option.locale]}</strong>
+          {option.status === 'available'
+            ? <a href={option.href} download>{text.download}</a>
+            : <span>{text.unavailable}</span>}
+        </div>
+      ))}
+    </div>
+  </details>
+</div>
+
+<style>
+  .cv-selector { position: relative; font-family: Fraunces, Georgia, 'Times New Roman', serif; }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--ink);
+    border-radius: 0.6rem;
+    color: var(--paper);
+    background: var(--ink);
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .cv-panel {
+    z-index: 4;
+    min-inline-size: min(20rem, calc(100vw - 2rem));
+    margin-block-start: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.6rem;
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 0.75rem 2rem rgb(17 18 28 / 14%);
+  }
+
+  .cv-option {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .cv-option:last-child { border-block-end: 0; }
+  .cv-option > span { font-family: Arial, Helvetica, sans-serif; font-size: 0.875rem; line-height: 1.35; }
+  a { color: var(--accent); font-weight: 700; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (min-width: 64rem) {
+    .cv-panel { position: absolute; inset: 100% 0 auto auto; }
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+import type { Locale } from '../data/locales';
+import type { EditorialProfile } from '../data/profile';
+
+interface Props {
+  locale: Locale;
+  id: string;
+  title: string;
+  eyebrow: string;
+  profile: EditorialProfile;
+}
+
+const { locale, id, title, eyebrow, profile } = Astro.props;
+---
+
+<section id={id} class="profile-section" aria-labelledby={`${id}-title`}>
+  <div class="section-heading">
+    <p>{eyebrow}</p>
+    <h2 id={`${id}-title`}>{title}</h2>
+  </div>
+  <div class="profile-copy">
+    {profile.profileBody.map((paragraph) => <p>{paragraph}</p>)}
+    <dl aria-label={locale === 'es' ? 'Áreas profesionales verificadas' : 'Verified professional areas'}>
+      <div>
+        <dt>{locale === 'es' ? 'Producto' : 'Product'}</dt>
+        <dd>{locale === 'es' ? 'Desarrollo web de extremo a extremo' : 'End-to-end web development'}</dd>
+      </div>
+      <div>
+        <dt>{locale === 'es' ? 'Especialidad' : 'Specialty'}</dt>
+        <dd>PHP · Symfony · MySQL · JavaScript</dd>
+      </div>
+      <div>
+        <dt>{locale === 'es' ? 'Experiencia sectorial' : 'Industry experience'}</dt>
+        <dd>{locale === 'es' ? 'Finanzas · Automoción · Medios digitales' : 'Finance · Automotive · Digital media'}</dd>
+      </div>
+    </dl>
+  </div>
+  <div class="profile-geometry" aria-hidden="true"><span></span></div>
+</section>
+
+<style>
+  .profile-section {
+    display: grid;
+    gap: clamp(2rem, 6vw, 5rem);
+    padding-block: clamp(4rem, 9vw, 8rem);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .section-heading p {
+    margin: 0 0 0.75rem;
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+  }
+
+  .profile-copy {
+    max-inline-size: 46rem;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+  }
+
+  .profile-copy > p { margin: 0 0 1rem; }
+
+  dl {
+    display: grid;
+    gap: 0;
+    margin: 2rem 0 0;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  dl div {
+    display: grid;
+    gap: 0.25rem 1rem;
+    padding-block: 0.875rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  dt { font-weight: 800; }
+  dd { margin: 0; }
+
+  .profile-geometry {
+    position: relative;
+    min-block-size: 12rem;
+    overflow: hidden;
+    background: var(--lavender);
+  }
+
+  .profile-geometry span {
+    position: absolute;
+    inset: -20% 14% -20% 42%;
+    display: block;
+    background: var(--accent);
+    transform: skewX(-23deg);
+  }
+
+  @media (min-width: 56rem) {
+    .profile-section { grid-template-columns: minmax(15rem, 0.8fr) minmax(20rem, 1.25fr) minmax(12rem, 0.75fr); align-items: center; }
+    dl div { grid-template-columns: 9rem 1fr; }
+    .profile-geometry { min-block-size: 25rem; }
+  }
+</style>
