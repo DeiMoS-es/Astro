@@ -1,0 +1,132 @@
+---
+interface Props {
+  intro: string;
+  emphasis: string;
+  description: string;
+  eyebrow: string;
+  action: string;
+  actionHref: string;
+}
+
+const { intro, emphasis, description, eyebrow, action, actionHref } = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow">{eyebrow}</p>
+    <h2 id="hero-title" class="tagline">{intro} <em>{emphasis}</em></h2>
+    <p class="description">{description}</p>
+    <a class="hero-action" href={actionHref}>{action} <span aria-hidden="true">↘</span></a>
+  </div>
+  <div class="hero-geometry" data-hero-geometry aria-hidden="true">
+    <span class="blue-plane"></span>
+    <span class="paper-plane"></span>
+    <span class="rule"></span>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-block-size: clamp(29rem, 70vh, 43rem);
+    overflow: hidden;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    padding-block: clamp(2.5rem, 8vw, 6.5rem);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.75rem;
+    font-size: clamp(0.75rem, 1.4vw, 0.875rem);
+    font-weight: 700;
+    letter-spacing: 0.28em;
+  }
+
+  h2 {
+    max-inline-size: 13ch;
+    margin: 0;
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    font-size: clamp(3rem, 8vw, 6.75rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+  }
+
+  h2 em { color: var(--accent); }
+
+  .description {
+    max-inline-size: 48ch;
+    margin: 1.5rem 0 0;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+  }
+
+  .hero-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    min-block-size: 3rem;
+    margin-block-start: 1.75rem;
+    padding-inline: 1.5rem;
+    border: 2px solid var(--accent);
+    border-radius: 0.65rem;
+    color: white;
+    background: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .hero-action:hover { background: #0714c9; }
+
+  .hero-action:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .hero-geometry {
+    position: relative;
+    min-block-size: 15rem;
+    margin: -4rem -12vw 0 16vw;
+  }
+
+  .blue-plane,
+  .paper-plane,
+  .rule {
+    position: absolute;
+    display: block;
+    transform: skewX(-23deg);
+  }
+
+  .blue-plane {
+    inset: 5% 18% 0 20%;
+    background: var(--accent);
+  }
+
+  .paper-plane {
+    inset: 35% 4% -22% 43%;
+    border: 1px solid var(--rule);
+    background: var(--lavender);
+  }
+
+  .rule {
+    inset: 12% auto 5% 7%;
+    inline-size: 2px;
+    background: var(--ink);
+    transform: rotate(23deg);
+    transform-origin: center;
+  }
+
+  @media (min-width: 48rem) {
+    .hero { grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); }
+    .hero-geometry {
+      min-block-size: 100%;
+      margin: 0 -18% 0 -12%;
+    }
+  }
+</style>

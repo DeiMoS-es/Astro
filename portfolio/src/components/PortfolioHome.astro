@@ -1,6 +1,7 @@
 ---
 import ExperienceTimeline from './ExperienceTimeline.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
+import PortfolioHero from './PortfolioHero.astro';
 import SiteHeader from './SiteHeader.astro';
 import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 import { eserpubli } from '../data/eserpubli';
@@ -27,8 +28,14 @@ const experiences = locale === 'es' ? [wealthreader, eserpubli, hiberus] : engli
     <LanguageSwitch slot="mobile-tools" locale={locale} href={other.home} experienceHref={`${other.home}#${other.experienceAnchor}`} />
   </SiteHeader>
   <main id="inicio" tabindex="-1">
-    <p class="tagline">{text.intro} <em>{text.emphasis}</em></p>
-    <p class="description">{text.description}</p>
+    <PortfolioHero
+      intro={text.intro}
+      emphasis={text.emphasis}
+      description={text.description}
+      eyebrow={text.heroEyebrow}
+      action={text.experience}
+      actionHref={`#${text.experienceAnchor}`}
+    />
     <ExperienceTimeline locale={locale} experiences={experiences} />
   </main>
   <footer>
@@ -42,26 +49,6 @@ const experiences = locale === 'es' ? [wealthreader, eserpubli, hiberus] : engli
     max-inline-size: var(--page-width);
     margin-inline: auto;
     padding-inline: var(--page-gutter);
-  }
-
-  main { padding-block: clamp(1.75rem, 4vw, 3.5rem); }
-
-  .tagline {
-    max-inline-size: 22ch;
-    margin: 0;
-    font-family: Fraunces, Georgia, 'Times New Roman', serif;
-    font-size: clamp(2.25rem, 5.5vw, 4.5rem);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-  }
-
-  .tagline em { color: var(--accent); }
-
-  .description {
-    max-inline-size: 48ch;
-    margin: 1rem 0 0;
-    font-size: clamp(1rem, 2vw, 1.25rem);
   }
 
   footer {
