@@ -1,0 +1,78 @@
+---
+import type { Locale } from '../data/locales';
+import { copy } from '../data/locales';
+import { projectUrl, type ProjectRecord } from '../data/projects';
+
+interface Props {
+  locale: Locale;
+  projects: readonly ProjectRecord[];
+}
+
+const { locale, projects } = Astro.props;
+const text = copy[locale];
+---
+
+<section id={text.projectsAnchor} class="projects" aria-labelledby={`${text.projectsAnchor}-title`}>
+  <div class="projects-heading">
+    <div>
+      <p class="section-number">03 /</p>
+      <h2 id={`${text.projectsAnchor}-title`}>{text.projectsTitle}</h2>
+    </div>
+    <p>{text.projectsLead}</p>
+  </div>
+
+  {projects.length === 0 ? (
+    <p class="empty-state">{text.projectsEmpty}</p>
+  ) : (
+    <div class="project-grid">
+      {projects.map((project) => (
+        <article data-project-card>
+          {project.gallery[0] && <img src={project.gallery[0].src} alt={project.gallery[0].alt} loading="lazy" />}
+          <div class="card-copy">
+            <h3><a href={projectUrl(project)}>{project.title}</a></h3>
+            <p>{project.intro}</p>
+            <ul aria-label={text.technologies}>
+              {project.technologies.map((technology) => <li>{technology}</li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
+
+<style>
+  .projects {
+    min-inline-size: 0;
+    scroll-margin-block-start: 1rem;
+    padding-block: clamp(4rem, 9vw, 8rem);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .projects-heading {
+    display: grid;
+    gap: 1.5rem;
+    align-items: end;
+  }
+
+  .projects-heading > *, .project-grid > * { min-inline-size: 0; }
+  .projects-heading > p { max-inline-size: 34rem; margin: 0; }
+  .section-number { margin: 0 0 0.75rem; font-weight: 700; letter-spacing: 0.12em; }
+  h2 { max-inline-size: 10ch; margin: 0; font-size: clamp(2.5rem, 8vw, 6.5rem); line-height: 0.86; overflow-wrap: anywhere; }
+  .empty-state { max-inline-size: 42rem; margin: 2rem 0 0; padding: 1.25rem 0; border-block: 1px solid var(--rule); }
+
+  .project-grid { display: grid; gap: 1.25rem; margin-block-start: 2.5rem; }
+  article { overflow: hidden; border: 1px solid var(--rule); border-radius: 0.75rem; background: color-mix(in srgb, white 35%, transparent); }
+  article img { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink); }
+  .card-copy { padding: 1rem; }
+  h3 { margin: 0; font-size: 1.6rem; }
+  h3 a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 0.18em; }
+  .card-copy p { margin: 0.4rem 0 1rem; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  li { padding: 0.2rem 0.55rem; border: 1px solid var(--rule); border-radius: 999px; font-size: 0.85rem; }
+
+  @media (min-width: 48rem) {
+    .projects-heading { grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.7fr); }
+    .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

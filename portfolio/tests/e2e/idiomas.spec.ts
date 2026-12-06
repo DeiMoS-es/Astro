@@ -22,6 +22,15 @@ test('el selector cambia de idioma sin perder la sección y Atrás restaura el i
   await expect(page).toHaveURL('/es/#experiencia');
 });
 
+test('el selector cambia de idioma sin perder la sección de proyectos', async ({ page }) => {
+  await page.goto('/es/#proyectos');
+  const english = page.getByRole('link', { name: 'English' });
+  await expect(english).toHaveAttribute('href', '/en/#projects');
+  await english.click();
+  await expect(page).toHaveURL('/en/#projects');
+  await expect(page.getByRole('region', { name: 'Selected projects' })).toBeVisible();
+});
+
 test('la tarjeta en inglés conserva el enlace localizado y Atrás vuelve a la portada', async ({ page }) => {
   await page.goto('/en/');
   await page.getByRole('link', { name: /Hiberus/ }).click();

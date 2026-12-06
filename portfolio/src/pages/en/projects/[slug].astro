@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ProjectCase from '../../../components/ProjectCase.astro';
+import { findProjectAlternate, getPublicProjects } from '../../../data/projects';
+
+export const getStaticPaths = (async () => {
+  const projects = await getPublicProjects();
+  return projects
+    .filter((project) => project.language === 'en')
+    .map((project) => ({
+      params: { slug: project.slug },
+      props: { project, alternate: findProjectAlternate(project, projects) },
+    }));
+}) satisfies GetStaticPaths;
+
+const { project, alternate } = Astro.props;
+---
+
+<ProjectCase project={project} alternate={alternate} />

@@ -1,0 +1,146 @@
+---
+import LanguageSwitch from './LanguageSwitch.astro';
+import SiteHeader from './SiteHeader.astro';
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
+import { copy, type Locale } from '../data/locales';
+import { projectUrl, type ProjectRecord } from '../data/projects';
+
+interface Props {
+  project: ProjectRecord;
+  alternate?: ProjectRecord;
+}
+
+const { project, alternate } = Astro.props;
+const locale: Locale = project.language;
+const text = copy[locale];
+const homeLinks = [
+  { label: text.start, href: text.home },
+  { label: text.projects, href: `${text.home}#${text.projectsAnchor}` },
+  { label: text.experience, href: `${text.home}#${text.experienceAnchor}` },
+];
+const alternateHref = alternate ? projectUrl(alternate) : undefined;
+const actions: { label: string; href: string }[] = [];
+if (project.app.availability === 'available' && project.app.url) {
+  actions.push({ label: text.viewApplication, href: project.app.url });
+}
+if (project.repository.availability === 'available' && project.repository.url) {
+  actions.push({ label: text.viewRepository, href: project.repository.url });
+}
+---
+
+<PortfolioLayout title={`${project.title} · Nagib Delgado Morales`} lang={locale}>
+  {alternate && <link slot="head" rel="alternate" hreflang={alternate.language} href={alternateHref} />}
+  <SiteHeader name="Nagib Delgado Morales" links={homeLinks} navigationLabel={text.navigation} mobileLabel={text.mobileNavigation} menuLabel={text.menu} skipLabel={text.skip}>
+    <LanguageSwitch slot="desktop-tools" locale={locale} href={alternateHref} />
+    <LanguageSwitch slot="mobile-tools" locale={locale} href={alternateHref} />
+  </SiteHeader>
+
+  <main id="inicio" tabindex="-1">
+    <a class="back" href={`${text.home}#${text.projectsAnchor}`}>{text.backProjects}</a>
+    <article>
+      <header class="case-header">
+        <div>
+          <p class="eyebrow">03 / {text.projectLabel}</p>
+          <h1>{project.title}</h1>
+          <p class="lead">{project.intro}</p>
+          {actions.length > 0 && (
+            <div class="actions">
+              {actions.map((action) => <a href={action.href}>{action.label} <span aria-hidden="true">↗</span></a>)}
+            </div>
+          )}
+        </div>
+        {project.gallery[0] && <img src={project.gallery[0].src} alt={project.gallery[0].alt} />}
+      </header>
+
+      <div class="editorial-grid">
+        <section aria-labelledby="challenge-title">
+          <h2 id="challenge-title">{text.challenge}</h2>
+          <p>{project.challenge}</p>
+        </section>
+        {project.solution && (
+          <section aria-labelledby="solution-title">
+            <h2 id="solution-title">{text.solution}</h2>
+            <p>{project.solution}</p>
+          </section>
+        )}
+      </div>
+
+      {project.context && (
+        <section aria-labelledby="context-title">
+          <h2 id="context-title">{text.context}</h2>
+          <p>{project.context}</p>
+        </section>
+      )}
+
+      {project.gallery.length > 1 && (
+        <section aria-labelledby="gallery-title">
+          <h2 id="gallery-title">{text.gallery}</h2>
+          <div class="gallery">
+            {project.gallery.slice(1).map((image) => <img src={image.src} alt={image.alt} loading="lazy" />)}
+          </div>
+        </section>
+      )}
+
+      {project.architecture.length > 0 && (
+        <section aria-labelledby="architecture-title">
+          <h2 id="architecture-title">{text.architecture}</h2>
+          <ul>{project.architecture.map((decision) => <li>{decision}</li>)}</ul>
+        </section>
+      )}
+
+      {project.responsibilities.length > 0 && (
+        <section aria-labelledby="responsibilities-title">
+          <h2 id="responsibilities-title">{text.responsibilities}</h2>
+          <ul>{project.responsibilities.map((responsibility) => <li>{responsibility}</li>)}</ul>
+        </section>
+      )}
+
+      {project.video && (
+        <section aria-labelledby="video-title">
+          <h2 id="video-title">{project.video.title}</h2>
+          <video controls preload="metadata" src={project.video.src}></video>
+        </section>
+      )}
+
+      {project.results && project.results.length > 0 && (
+        <section aria-labelledby="results-title">
+          <h2 id="results-title">{text.results}</h2>
+          <dl class="results">
+            {project.results.map((result) => <div><dt>{result.value}</dt><dd>{result.description}</dd></div>)}
+          </dl>
+        </section>
+      )}
+    </article>
+  </main>
+</PortfolioLayout>
+
+<style>
+  main { max-inline-size: var(--page-width); margin-inline: auto; padding: 1.5rem var(--page-gutter) 5rem; }
+  .back { display: inline-flex; min-block-size: 2.75rem; align-items: center; color: inherit; font-weight: 700; }
+  .case-header { display: grid; gap: 2rem; padding-block: clamp(2rem, 6vw, 5rem); }
+  .eyebrow { font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+  h1 { max-inline-size: 12ch; margin: 0; font-size: clamp(3.2rem, 10vw, 7.5rem); line-height: 0.88; overflow-wrap: anywhere; }
+  .lead { max-inline-size: 42rem; font-size: clamp(1.2rem, 2.5vw, 1.75rem); line-height: 1.35; }
+  .case-header img { inline-size: 100%; max-block-size: 34rem; object-fit: cover; border-radius: 0.75rem; background: var(--ink); }
+  .actions { display: grid; gap: 0.75rem; max-inline-size: 26rem; margin-block-start: 1.5rem; }
+  .actions a { display: flex; justify-content: center; align-items: center; min-block-size: 3rem; padding-inline: 1rem; border: 1px solid var(--ink); border-radius: 0.55rem; color: var(--ink); font-weight: 700; text-decoration: none; }
+  .actions a:first-child { color: white; border-color: var(--accent); background: var(--accent); }
+  section { padding-block: clamp(2rem, 5vw, 4rem); border-block-start: 1px solid var(--rule); }
+  .editorial-grid { display: grid; }
+  h2 { margin: 0 0 0.75rem; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1; }
+  section p, section ul { max-inline-size: 52rem; }
+  .gallery { display: grid; gap: 1rem; }
+  .gallery img, video { inline-size: 100%; }
+  .results { display: grid; gap: 1rem; margin: 0; }
+  .results div { padding-inline-start: 1rem; border-inline-start: 3px solid var(--accent); }
+  dt { font: 700 2rem/1 Fraunces, Georgia, serif; }
+  dd { margin: 0.4rem 0 0; }
+
+  @media (min-width: 48rem) {
+    .case-header { grid-template-columns: minmax(0, 0.9fr) minmax(22rem, 1.1fr); align-items: center; }
+    .editorial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; }
+    .editorial-grid section { border-block-start: 1px solid var(--rule); }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

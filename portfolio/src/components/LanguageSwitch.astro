@@ -3,18 +3,22 @@ import { alternateLocale, copy, type Locale } from '../data/locales';
 
 interface Props {
   locale: Locale;
-  href: string;
+  href?: string;
+  projectsHref?: string;
   experienceHref?: string;
 }
 
-const { locale, href, experienceHref } = Astro.props;
+const { locale, href, projectsHref, experienceHref } = Astro.props;
 const alternate = alternateLocale(locale);
 const language = { es: 'Español', en: 'English' };
 ---
 
 <div class="language-switch" role="group" aria-label={copy[locale].language}>
   <span aria-current="true" lang={locale} title={language[locale]}>{locale.toUpperCase()}</span>
-  <a class:list={[experienceHref && 'default-link']} href={href} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>
+  {href && <a class:list={[(projectsHref || experienceHref) && 'default-link']} href={href} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>}
+  {projectsHref && (
+    <a class="projects-link" href={projectsHref} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>
+  )}
   {experienceHref && (
     <a class="experience-link" href={experienceHref} lang={alternate} hreflang={alternate} aria-label={language[alternate]}>{alternate.toUpperCase()}</a>
   )}
@@ -42,8 +46,10 @@ const language = { es: 'Español', en: 'English' };
 
   a { color: var(--accent); }
   a:focus-visible { outline: 2px solid currentColor; }
-  .experience-link { display: none; }
+  .projects-link, .experience-link { display: none; }
 
+  :global(body:has(:is(#proyectos, #projects):target)) .default-link,
   :global(body:has(:is(#experiencia, #experience):target)) .default-link { display: none; }
+  :global(body:has(:is(#proyectos, #projects):target)) .projects-link,
   :global(body:has(:is(#experiencia, #experience):target)) .experience-link { display: grid; }
 </style>

@@ -2,12 +2,14 @@
 import ExperienceTimeline from './ExperienceTimeline.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
 import PortfolioHero from './PortfolioHero.astro';
+import ProjectsSection from './ProjectsSection.astro';
 import SiteHeader from './SiteHeader.astro';
 import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 import { eserpubli } from '../data/eserpubli';
 import { englishExperiences } from '../data/experiences.en';
 import { hiberus } from '../data/hiberus';
 import { alternateLocale, copy, type Locale } from '../data/locales';
+import { getPublicProjects } from '../data/projects';
 import { wealthreader } from '../data/wealthreader';
 
 interface Props { locale: Locale }
@@ -17,15 +19,20 @@ const name = 'Nagib Delgado Morales';
 const text = copy[locale];
 const alternate = alternateLocale(locale);
 const other = copy[alternate];
-const links = [{ label: text.start, href: '#inicio' }, { label: text.experience, href: `#${text.experienceAnchor}` }];
+const links = [
+  { label: text.start, href: '#inicio' },
+  { label: text.projects, href: `#${text.projectsAnchor}` },
+  { label: text.experience, href: `#${text.experienceAnchor}` },
+];
+const projects = await getPublicProjects(locale);
 const experiences = locale === 'es' ? [wealthreader, eserpubli, hiberus] : englishExperiences;
 ---
 
 <PortfolioLayout title={name} lang={locale}>
   <link slot="head" rel="alternate" hreflang={alternate} href={other.home} />
   <SiteHeader name={name} links={links} navigationLabel={text.navigation} mobileLabel={text.mobileNavigation} menuLabel={text.menu} skipLabel={text.skip}>
-    <LanguageSwitch slot="desktop-tools" locale={locale} href={other.home} experienceHref={`${other.home}#${other.experienceAnchor}`} />
-    <LanguageSwitch slot="mobile-tools" locale={locale} href={other.home} experienceHref={`${other.home}#${other.experienceAnchor}`} />
+    <LanguageSwitch slot="desktop-tools" locale={locale} href={other.home} projectsHref={`${other.home}#${other.projectsAnchor}`} experienceHref={`${other.home}#${other.experienceAnchor}`} />
+    <LanguageSwitch slot="mobile-tools" locale={locale} href={other.home} projectsHref={`${other.home}#${other.projectsAnchor}`} experienceHref={`${other.home}#${other.experienceAnchor}`} />
   </SiteHeader>
   <main id="inicio" tabindex="-1">
     <PortfolioHero
@@ -37,6 +44,7 @@ const experiences = locale === 'es' ? [wealthreader, eserpubli, hiberus] : engli
       actionHref={`#${text.experienceAnchor}`}
     />
     <ExperienceTimeline locale={locale} experiences={experiences} />
+    <ProjectsSection locale={locale} projects={projects} />
   </main>
   <footer>
     <span>{name}</span>
