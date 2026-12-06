@@ -10,10 +10,10 @@ Provider references:
 
 ## Artifact contract
 
-- Astro emits a static `dist/`; no Pages Functions, `_worker.js`, or `_routes.json` is prepared.
+- Astro emits a static `dist/`; preparation rejects top-level `functions/` output plus `_worker.js` and `_routes.json` files or directories before reading HTML or writing rule output.
 - `public/_redirects` contains one exact rule: `/ /es/ 302`. Its checkout may use LF or Windows CRLF, but preparation emits deterministic `/ /es/ 302\n` bytes in `dist/_redirects`; extra routes or blank lines remain invalid. The rule has no language, geography, cookie, host, or user-agent detection.
 - Existing localized and extensionless static routes are served as files. A missing route must remain an HTTP 404 using `dist/404.html`; it is not rewritten to the home page.
-- `public/_headers` supplies CSP and baseline browser security headers for all static paths.
+- `public/_headers` supplies CSP and baseline browser security headers for all static paths. A consistent LF or Windows CRLF checkout is accepted and normalized to deterministic LF bytes in `dist/_headers`.
 - Astro currently emits inline `<style>` blocks, so CSP narrowly permits inline styles. Inline executable scripts do **not** receive `unsafe-inline` or `unsafe-eval`: `scripts/prepare-pages.mjs` inspects the fresh HTML, computes deterministic SHA-256 CSP hashes, and replaces the guarded placeholder only in `dist/_headers`.
 - The prepare command fails if the hash placeholder changes, a header line exceeds the provider limit, the root redirect changes, `404.html` is absent, no HTML exists, unsafe script CSP is introduced, or worker/function routing artifacts are emitted.
 

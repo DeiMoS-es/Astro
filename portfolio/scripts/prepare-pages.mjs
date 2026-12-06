@@ -6,11 +6,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HASH_PLACEHOLDER = '__ASTRO_INLINE_SCRIPT_HASHES__';
 const forbiddenArtifactNames = new Set(['_worker.js', '_routes.json']);
 
-const listFiles = async (directory) => {
+const listArtifactEntries = async (directory) => {
   const entries = await readdir(directory, { withFileTypes: true });
-  const nested = await Promise.all(entries.map((entry) => {
+  const nested = await Promise.all(entries.map(async (entry) => {
     const path = join(directory, entry.name);
-    return entry.isDirectory() ? listFiles(path) : [path];
+    return entry.isDirectory()
+      ? [{ path, isDirectory: true }, ...await listArtifactEntries(path)]
+      : [{ path, isDirectory: false }];
   }));
   return nested.flat();
 };
@@ -27,22 +29,30 @@ export const preparePagesArtifact = async ({
 } = {}) => {
   const dist = resolve(distDirectory);
   const publicRoot = resolve(publicDirectory);
-  const files = await listFiles(dist);
-  const forbidden = files.find((path) => forbiddenArtifactNames.has(relative(dist, path).replaceAll('\\', '/')) || forbiddenArtifactNames.has(path.split(/[\\/]/).at(-1)));
-  if (forbidden) throw new Error(`Cloudflare Pages static-only artifact cannot contain ${relative(dist, forbidden).replaceAll('\\', '/')}`);
+  const entries = await listArtifactEntries(dist);
+  const forbidden = entries.find(({ path }) => {
+    const parts = relative(dist, path).replaceAll('\\', '/').split('/');
+    return parts.some((part) => forbiddenArtifactNames.has(part)) || parts[0] === 'functions';
+  });
+  if (forbidden) throw new Error(`Cloudflare Pages static-only artifact cannot contain ${relative(dist, forbidden.path).replaceAll('\\', '/')}`);
 
+  const files = entries.filter((entry) => !entry.isDirectory).map((entry) => entry.path);
   const htmlFiles = files.filter((path) => path.toLowerCase().endsWith('.html'));
   if (htmlFiles.length === 0) throw new Error('Cloudflare Pages preparation requires emitted HTML files.');
   await stat(join(dist, '404.html'));
 
   const scripts = (await Promise.all(htmlFiles.map(async (path) => inlineScriptSources(await readFile(path, 'utf8'))))).flat();
   const hashes = [...new Set(scripts.map(scriptHash))].sort();
-  const headersTemplate = await readFile(join(publicRoot, '_headers'), 'utf8');
+  const headersSource = await readFile(join(publicRoot, '_headers'), 'utf8');
+  const headersTemplate = headersSource.replaceAll('\r\n', '\n');
   const redirectsSource = await readFile(join(publicRoot, '_redirects'), 'utf8');
   const redirects = '/ /es/ 302\n';
 
   if (redirectsSource !== redirects && redirectsSource !== '/ /es/ 302\r\n') {
     throw new Error('Cloudflare Pages redirect must be exactly "/ /es/ 302".');
+  }
+  if (/\r(?!\n)/.test(headersSource) || (headersSource !== headersTemplate && headersSource !== headersTemplate.replaceAll('\n', '\r\n'))) {
+    throw new Error('Cloudflare Pages headers must use consistent LF or CRLF line endings.');
   }
   if ((headersTemplate.match(new RegExp(HASH_PLACEHOLDER, 'g')) ?? []).length !== 1) {
     throw new Error(`Cloudflare Pages headers must contain exactly one ${HASH_PLACEHOLDER} guard.`);
