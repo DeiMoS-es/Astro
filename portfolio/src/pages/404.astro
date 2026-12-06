@@ -1,0 +1,34 @@
+---
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
+---
+
+<PortfolioLayout
+  lang="es"
+  title="Página no encontrada · Nagib Delgado Morales"
+  description="La página solicitada no existe en este portfolio."
+  noIndex
+>
+  <main>
+    <p class="eyebrow">404</p>
+    <h1>Página no encontrada</h1>
+    <p>La ruta solicitada no existe o todavía no contiene información pública aprobada.</p>
+    <a href="/es/">Volver al portfolio <span aria-hidden="true">↗</span></a>
+  </main>
+</PortfolioLayout>
+
+<style>
+  main {
+    display: grid;
+    align-content: center;
+    min-block-size: 70dvh;
+    max-inline-size: 56rem;
+    margin-inline: auto;
+    padding: 3rem var(--page-gutter);
+  }
+
+  .eyebrow { margin: 0; color: var(--accent); font-weight: 700; letter-spacing: 0.18em; }
+  h1 { margin: 0.5rem 0; font-size: clamp(3rem, 10vw, 7rem); line-height: 0.9; }
+  p { max-inline-size: 42rem; }
+  a { inline-size: fit-content; min-block-size: 2.75rem; color: var(--accent); font-weight: 700; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+</style>

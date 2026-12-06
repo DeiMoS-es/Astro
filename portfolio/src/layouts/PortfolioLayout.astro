@@ -1,13 +1,27 @@
 ---
 import '../styles/editorial-typography.css';
 import '../styles/editorial-motion.css';
+import { localizedMetadata, publicOrigin, toAbsolutePublicUrl } from '../data/site-metadata';
 
 interface Props {
   title: string;
   lang: 'es' | 'en';
+  description?: string;
+  canonicalPath?: string;
+  hasAlternateLocale?: boolean;
+  noIndex?: boolean;
 }
 
-const { title, lang } = Astro.props;
+const {
+  title,
+  lang,
+  description = localizedMetadata[lang].description,
+  canonicalPath = Astro.url.pathname,
+  hasAlternateLocale = false,
+  noIndex = false,
+} = Astro.props;
+const canonical = noIndex ? undefined : toAbsolutePublicUrl(canonicalPath, publicOrigin);
+const alternate = lang === 'es' ? 'en_US' : 'es_ES';
 ---
 
 <!doctype html>
@@ -16,6 +30,16 @@ const { title, lang } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow'} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nagib Delgado Morales" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={localizedMetadata[lang].ogLocale} />
+    {hasAlternateLocale && <meta property="og:locale:alternate" content={alternate} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
     <slot name="head" />
   </head>
   <body>
@@ -39,5 +63,16 @@ const { title, lang } = Astro.props;
     color: var(--ink);
     background: var(--paper);
     line-height: 1.55;
+  }
+
+  /* The complete desktop navigation cannot reflow safely at tablet widths. */
+  @media (min-width: 48rem) and (max-width: 69.999rem) {
+    .site-header { display: block !important; }
+    .site-header .brand { padding-inline-end: 4.875rem !important; }
+    .site-header .desktop-nav, .site-header .desktop-tools { display: none !important; }
+    .site-header .mobile-menu { display: block !important; }
+    .projects .projects-heading { grid-template-columns: minmax(0, 1fr) !important; }
+    .projects .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .projects h2 { overflow-wrap: normal !important; }
   }
 </style>

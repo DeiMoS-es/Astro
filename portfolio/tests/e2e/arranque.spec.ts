@@ -5,7 +5,7 @@ test('la compilación sirve la presentación en español en la raíz', async ({ 
 
   expect(respuesta?.status()).toBe(200);
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  await expect(page).toHaveTitle('Nagib Delgado Morales');
+  await expect(page).toHaveTitle('Nagib Delgado Morales — Desarrollador Full Stack');
   const cabecera = page.getByRole('banner');
   await expect(cabecera.getByText('ND/', { exact: true })).toBeVisible();
   await expect(cabecera.getByRole('heading', { level: 1, name: 'Nagib Delgado Morales' })).toBeVisible();

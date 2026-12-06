@@ -14,6 +14,7 @@ import { eserpubli } from '../data/eserpubli';
 import { englishExperiences } from '../data/experiences.en';
 import { hiberus } from '../data/hiberus';
 import { alternateLocale, copy, type Locale } from '../data/locales';
+import { localizedMetadata, toAbsolutePublicUrl } from '../data/site-metadata';
 import { editorialProfile } from '../data/profile';
 import { getPublicProjects } from '../data/projects';
 import { wealthreader } from '../data/wealthreader';
@@ -36,6 +37,7 @@ const links = [
 const projects = await getPublicProjects(locale);
 const experiences = locale === 'es' ? [wealthreader, eserpubli, hiberus] : englishExperiences;
 const profile = editorialProfile[locale];
+const alternateHref = toAbsolutePublicUrl(other.home) ?? other.home;
 const languageHrefs = {
   projectsHref: `${other.home}#${other.projectsAnchor}`,
   experienceHref: `${other.home}#${other.experienceAnchor}`,
@@ -45,8 +47,13 @@ const languageHrefs = {
 };
 ---
 
-<PortfolioLayout title={name} lang={locale}>
-  <link slot="head" rel="alternate" hreflang={alternate} href={other.home} />
+<PortfolioLayout
+  title={localizedMetadata[locale].title}
+  description={localizedMetadata[locale].description}
+  lang={locale}
+  hasAlternateLocale
+>
+  <link slot="head" rel="alternate" hreflang={alternate} href={alternateHref} />
   <SiteHeader name={name} links={links} navigationLabel={text.navigation} mobileLabel={text.mobileNavigation} menuLabel={text.menu} skipLabel={text.skip}>
     <div class="header-tools" slot="desktop-tools">
       <LanguageSwitch locale={locale} href={other.home} {...languageHrefs} />

@@ -4,6 +4,7 @@ import SiteHeader from './SiteHeader.astro';
 import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 import { copy, type Locale } from '../data/locales';
 import { projectUrl, type ProjectRecord } from '../data/projects';
+import { toAbsolutePublicUrl } from '../data/site-metadata';
 
 interface Props {
   project: ProjectRecord;
@@ -19,6 +20,7 @@ const homeLinks = [
   { label: text.experience, href: `${text.home}#${text.experienceAnchor}` },
 ];
 const alternateHref = alternate ? projectUrl(alternate) : undefined;
+const publicAlternateHref = alternateHref ? toAbsolutePublicUrl(alternateHref) ?? alternateHref : undefined;
 const actions: { label: string; href: string }[] = [];
 if (project.app.availability === 'available' && project.app.url) {
   actions.push({ label: text.viewApplication, href: project.app.url });
@@ -28,8 +30,13 @@ if (project.repository.availability === 'available' && project.repository.url) {
 }
 ---
 
-<PortfolioLayout title={`${project.title} · Nagib Delgado Morales`} lang={locale}>
-  {alternate && <link slot="head" rel="alternate" hreflang={alternate.language} href={alternateHref} />}
+<PortfolioLayout
+  title={`${project.title} · Nagib Delgado Morales`}
+  description={project.intro}
+  lang={locale}
+  hasAlternateLocale={Boolean(alternate)}
+>
+  {alternate && <link slot="head" rel="alternate" hreflang={alternate.language} href={publicAlternateHref} />}
   <SiteHeader name="Nagib Delgado Morales" links={homeLinks} navigationLabel={text.navigation} mobileLabel={text.mobileNavigation} menuLabel={text.menu} skipLabel={text.skip}>
     <LanguageSwitch slot="desktop-tools" locale={locale} href={alternateHref} />
     <LanguageSwitch slot="mobile-tools" locale={locale} href={alternateHref} />
