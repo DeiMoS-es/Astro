@@ -49,7 +49,11 @@ if (project.repository.availability === 'available' && project.repository.url) {
             </div>
           )}
         </div>
-        {project.gallery[0] && <img src={project.gallery[0].src} alt={project.gallery[0].alt} />}
+        {project.gallery[0] && (
+          <div class="case-media">
+            <img src={project.gallery[0].src} alt={project.gallery[0].alt} />
+          </div>
+        )}
       </header>
 
       <div class="editorial-grid">
@@ -76,7 +80,11 @@ if (project.repository.availability === 'available' && project.repository.url) {
         <section aria-labelledby="gallery-title">
           <h2 id="gallery-title">{text.gallery}</h2>
           <div class="gallery">
-            {project.gallery.slice(1).map((image) => <img src={image.src} alt={image.alt} loading="lazy" />)}
+            {project.gallery.slice(1).map((image) => (
+              <div class="gallery-media">
+                <img src={image.src} alt={image.alt} loading="lazy" />
+              </div>
+            ))}
           </div>
         </section>
       )}
@@ -121,7 +129,8 @@ if (project.repository.availability === 'available' && project.repository.url) {
   .eyebrow { font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
   h1 { max-inline-size: 12ch; margin: 0; font-size: clamp(3.2rem, 10vw, 7.5rem); line-height: 0.88; overflow-wrap: anywhere; }
   .lead { max-inline-size: 42rem; font-size: clamp(1.2rem, 2.5vw, 1.75rem); line-height: 1.35; }
-  .case-header img { inline-size: 100%; max-block-size: 34rem; object-fit: cover; border-radius: 0.75rem; background: var(--ink); }
+  .case-media { overflow: hidden; max-block-size: 34rem; border-radius: 0.75rem; background: var(--ink); }
+  .case-header img { display: block; inline-size: 100%; max-block-size: 34rem; object-fit: cover; }
   .actions { display: grid; gap: 0.75rem; max-inline-size: 26rem; margin-block-start: 1.5rem; }
   .actions a { display: flex; justify-content: center; align-items: center; min-block-size: 3rem; padding-inline: 1rem; border: 1px solid var(--ink); border-radius: 0.55rem; color: var(--ink); font-weight: 700; text-decoration: none; }
   .actions a:first-child { color: white; border-color: var(--accent); background: var(--accent); }
@@ -130,7 +139,8 @@ if (project.repository.availability === 'available' && project.repository.url) {
   h2 { margin: 0 0 0.75rem; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1; }
   section p, section ul { max-inline-size: 52rem; }
   .gallery { display: grid; gap: 1rem; }
-  .gallery img, video { inline-size: 100%; }
+  .gallery-media { overflow: hidden; }
+  .gallery img, video { display: block; inline-size: 100%; }
   .results { display: grid; gap: 1rem; margin: 0; }
   .results div { padding-inline-start: 1rem; border-inline-start: 3px solid var(--accent); }
   dt { font: 700 2rem/1 Fraunces, Georgia, serif; }

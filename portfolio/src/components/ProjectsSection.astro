@@ -27,7 +27,11 @@ const text = copy[locale];
     <div class="project-grid">
       {projects.map((project) => (
         <article data-project-card>
-          {project.gallery[0] && <img src={project.gallery[0].src} alt={project.gallery[0].alt} loading="lazy" />}
+          {project.gallery[0] && (
+            <div class="project-media">
+              <img src={project.gallery[0].src} alt={project.gallery[0].alt} loading="lazy" />
+            </div>
+          )}
           <div class="card-copy">
             <h3><a href={projectUrl(project)}>{project.title}</a></h3>
             <p>{project.intro}</p>
@@ -63,7 +67,8 @@ const text = copy[locale];
 
   .project-grid { display: grid; gap: 1.25rem; margin-block-start: 2.5rem; }
   article { overflow: hidden; border: 1px solid var(--rule); border-radius: 0.75rem; background: color-mix(in srgb, white 35%, transparent); }
-  article img { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink); }
+  .project-media { overflow: hidden; aspect-ratio: 16 / 9; background: var(--ink); }
+  article img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
   .card-copy { padding: 1rem; }
   h3 { margin: 0; font-size: 1.6rem; }
   h3 a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 0.18em; }
