@@ -116,6 +116,24 @@ test('metadatos, robots, sitemap sin origen y 404 son veraces en local', async (
   await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
 
+  const experienceFallbacks = [
+    ['/es/experiencia/wealthreader/', 'en', '/en/experience/wealthreader/', 'en_US'],
+    ['/es/experiencia/eserpubli/', 'en', '/en/experience/eserpubli/', 'en_US'],
+    ['/es/experiencia/hiberus/', 'en', '/en/experience/hiberus/', 'en_US'],
+    ['/en/experience/wealthreader/', 'es', '/es/experiencia/wealthreader/', 'es_ES'],
+    ['/en/experience/eserpubli/', 'es', '/es/experiencia/eserpubli/', 'es_ES'],
+    ['/en/experience/hiberus/', 'es', '/es/experiencia/hiberus/', 'es_ES'],
+  ] as const;
+  for (const [route, alternateLocale, alternateHref, ogAlternate] of experienceFallbacks) {
+    await page.goto(route);
+    await expect(page.locator('link[rel="alternate"]')).toHaveAttribute('hreflang', alternateLocale);
+    await expect(page.locator('link[rel="alternate"]')).toHaveAttribute('href', alternateHref);
+    await expect(page.locator('meta[property="og:locale:alternate"]')).toHaveAttribute('content', ogAlternate);
+    await expect(page.getByRole('group', { name: /Idioma|Language/ }).getByRole('link')).toHaveAttribute('href', alternateHref);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+  }
+
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain('User-agent: *');
   expect(robots).toContain('Allow: /');
@@ -135,18 +153,19 @@ test('metadatos, robots, sitemap sin origen y 404 son veraces en local', async (
   await expect(page.getByRole('link', { name: 'Volver al portfolio' })).toHaveAttribute('href', '/es/');
 });
 
-test('un origen público explícito emite canonical, robots y sitemap sin rutas fantasma', async () => {
+test('un origen público explícito emite canonical, alternates, robots y sitemap sin rutas fantasma', async () => {
   const scratch = await mkdtemp(join(parse(process.cwd()).root, 'portfolio-metadata-'));
-  const output = join(scratch, 'output');
-  const build = spawnSync(
+  const runBuild = (output: string, origin: string) => spawnSync(
     process.execPath,
     [join(process.cwd(), 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build', '--force', '--outDir', output],
     {
       cwd: process.cwd(),
       encoding: 'utf8',
-      env: { ...process.env, PORTFOLIO_SITE_ORIGIN: 'https://portfolio.example' },
+      env: { ...process.env, PORTFOLIO_SITE_ORIGIN: origin },
     },
   );
+  const output = join(scratch, 'configured-output');
+  const build = runBuild(output, 'https://portfolio.example');
 
   try {
     expect(build.status, `${build.stdout}\n${build.stderr}`).toBe(0);
@@ -161,6 +180,22 @@ test('un origen público explícito emite canonical, robots y sitemap sin rutas 
     expect(englishHome).toContain('<link rel="canonical" href="https://portfolio.example/en/">');
     expect(englishHome).toContain('<meta property="og:url" content="https://portfolio.example/en/">');
     expect(englishHome).toContain('<link rel="alternate" hreflang="es" href="https://portfolio.example/es/">');
+
+    const experienceAlternates = [
+      ['es', 'experiencia', 'wealthreader', 'en', 'experience', 'en_US'],
+      ['es', 'experiencia', 'eserpubli', 'en', 'experience', 'en_US'],
+      ['es', 'experiencia', 'hiberus', 'en', 'experience', 'en_US'],
+      ['en', 'experience', 'wealthreader', 'es', 'experiencia', 'es_ES'],
+      ['en', 'experience', 'eserpubli', 'es', 'experiencia', 'es_ES'],
+      ['en', 'experience', 'hiberus', 'es', 'experiencia', 'es_ES'],
+    ] as const;
+    for (const [locale, section, slug, alternateLocale, alternateSection, ogAlternate] of experienceAlternates) {
+      const detail = await readFile(join(output, locale, section, slug, 'index.html'), 'utf8');
+      expect(detail).toContain(`<link rel="alternate" hreflang="${alternateLocale}" href="https://portfolio.example/${alternateLocale}/${alternateSection}/${slug}/">`);
+      expect(detail).toContain(`<meta property="og:locale:alternate" content="${ogAlternate}">`);
+      expect(detail).toContain(`href="/${alternateLocale}/${alternateSection}/${slug}/"`);
+    }
+
     expect(robots).toContain('Sitemap: https://portfolio.example/sitemap.xml');
     expect(sitemap).toContain('<loc>https://portfolio.example/es/</loc>');
     expect(sitemap).toContain('<loc>https://portfolio.example/en/experience/wealthreader/</loc>');
@@ -168,6 +203,7 @@ test('un origen público explícito emite canonical, robots y sitemap sin rutas 
     expect(sitemap).not.toContain('stockcopilot');
     expect(await routeExists(join(output, 'es', 'proyectos', 'stockcopilot', 'index.html'))).toBe(false);
     expect(await routeExists(join(output, 'en', 'projects', 'stockcopilot', 'index.html'))).toBe(false);
+
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }

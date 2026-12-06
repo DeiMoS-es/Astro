@@ -4,6 +4,7 @@ import LanguageSwitch from './LanguageSwitch.astro';
 import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 import type { Experience } from '../data/experience';
 import { alternateLocale, copy, type Locale } from '../data/locales';
+import { toAbsolutePublicUrl } from '../data/site-metadata';
 
 interface Props {
   experience: Experience;
@@ -15,10 +16,11 @@ const title = `${experience.role} · ${experience.company}`;
 const text = copy[locale];
 const alternate = alternateLocale(locale);
 const alternateHref = `${copy[alternate].experienceRoute}${experience.slug}/`;
+const publicAlternateHref = toAbsolutePublicUrl(alternateHref) ?? alternateHref;
 ---
 
-<PortfolioLayout lang={locale} title={title}>
-  <link slot="head" rel="alternate" hreflang={alternate} href={alternateHref} />
+<PortfolioLayout lang={locale} title={title} hasAlternateLocale>
+  <link slot="head" rel="alternate" hreflang={alternate} href={publicAlternateHref} />
   <main>
       <div class="detail-nav">
         <a href={`${text.home}#${text.experienceAnchor}`}>{text.back}</a>

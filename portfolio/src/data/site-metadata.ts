@@ -36,6 +36,8 @@ export const localizedMetadata = {
 
 export const resolvePublicOrigin = (candidate?: string) => {
   if (!candidate) return undefined;
+  const literalOrigin = /^https:\/\/([^/?#@]+)\/?$/i.exec(candidate);
+  if (!literalOrigin || literalOrigin[1].includes(':')) return undefined;
   try {
     const url = new URL(candidate);
     if (url.protocol !== 'https:'

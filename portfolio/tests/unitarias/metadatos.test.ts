@@ -1,4 +1,10 @@
 import { describe, expect, test } from 'vitest';
+// @ts-expect-error The repository intentionally has no standalone Node type dependency.
+import { spawnSync } from 'node:child_process';
+// @ts-expect-error The repository intentionally has no standalone Node type dependency.
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+// @ts-expect-error The repository intentionally has no standalone Node type dependency.
+import { join, parse } from 'node:path';
 import {
   buildPublicRoutes,
   localizedMetadata,
@@ -6,9 +12,17 @@ import {
   toAbsolutePublicUrl,
 } from '../../src/data/site-metadata';
 
+declare const process: {
+  cwd: () => string;
+  env: Record<string, string | undefined>;
+  execPath: string;
+};
+
 describe('metadatos públicos', () => {
   test('acepta solo un origen HTTPS DNS público, explícito y sin ruta', () => {
+    expect(resolvePublicOrigin('https://portfolio.example')).toBe('https://portfolio.example');
     expect(resolvePublicOrigin('https://portfolio.example/')).toBe('https://portfolio.example');
+    expect(resolvePublicOrigin('https://portfolio.example:443')).toBeUndefined();
     expect(resolvePublicOrigin('https://portfolio.example:8443')).toBeUndefined();
     expect(resolvePublicOrigin('http://portfolio.example')).toBeUndefined();
     expect(resolvePublicOrigin('http://localhost:4321')).toBeUndefined();
@@ -21,9 +35,45 @@ describe('metadatos públicos', () => {
     expect(resolvePublicOrigin('https://portfolio.internal')).toBeUndefined();
     expect(resolvePublicOrigin('https://portfolio.test')).toBeUndefined();
     expect(resolvePublicOrigin('https://portfolio.example/subpath')).toBeUndefined();
+    expect(resolvePublicOrigin('https://portfolio.example/a/..')).toBeUndefined();
+    expect(resolvePublicOrigin('https://portfolio.example?')).toBeUndefined();
+    expect(resolvePublicOrigin('https://portfolio.example#')).toBeUndefined();
+    expect(resolvePublicOrigin('https://@portfolio.example')).toBeUndefined();
     expect(resolvePublicOrigin('portfolio.example')).toBeUndefined();
     expect(resolvePublicOrigin(undefined)).toBeUndefined();
   });
+
+  test('los orígenes ambiguos producen un artefacto sin URLs de origen', async () => {
+    const scratch = await mkdtemp(join(parse(process.cwd()).root, 'portfolio-invalid-origin-'));
+    try {
+      for (const [name, invalidOrigin] of [
+        ['default-port', 'https://portfolio.example:443'],
+        ['normalized-path', 'https://portfolio.example/a/..'],
+      ] as const) {
+        const output = join(scratch, name);
+        const build = spawnSync(
+          process.execPath,
+          [join(process.cwd(), 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build', '--force', '--outDir', output],
+          {
+            cwd: process.cwd(),
+            encoding: 'utf8',
+            env: { ...process.env, PORTFOLIO_SITE_ORIGIN: invalidOrigin },
+          },
+        );
+        expect(build.status, `${build.stdout}\n${build.stderr}`).toBe(0);
+        const home = await readFile(join(output, 'es', 'index.html'), 'utf8');
+        const robots = await readFile(join(output, 'robots.txt'), 'utf8');
+        const sitemap = await readFile(join(output, 'sitemap.xml'), 'utf8');
+        expect(home).not.toContain('rel="canonical"');
+        expect(home).not.toContain('property="og:url"');
+        expect(robots).not.toContain('Sitemap:');
+        expect(sitemap).not.toContain('<loc>');
+        expect(sitemap).not.toContain('portfolio.example');
+      }
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
+  }, 30_000);
 
   test('solo produce URL absoluta cuando existe un origen público válido', () => {
     expect(toAbsolutePublicUrl('/es/', 'https://portfolio.example')).toBe('https://portfolio.example/es/');
